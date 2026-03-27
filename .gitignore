@@ -14,13 +14,28 @@ dist/
 out/
 build/
 
-# Environnement
+# Environnement — tous les fichiers .env sauf stack.env (documentation intentionnelle)
 .env
 .env.local
+.env.development
 .env.development.local
+.env.test
 .env.test.local
+.env.production
 .env.production.local
+.env.staging
 *.env.local
+!stack.env
+
+# Clés privées et certificats
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+secrets/
+.secrets
 
 # Turborepo
 .turbo/
