@@ -120,22 +120,35 @@ kenimi/
 - `alpha/feat/2-1-auth-inscription-tenant`
 - `beta/fix/3-2-correction-calcul-1rm`
 
-### Workflow Git — Début de story
+### Workflow Git — Début de story — OBLIGATOIRE
 
 ```bash
+# TOUJOURS vérifier la branche courante avant d'écrire une ligne de code
+git branch                          # doit afficher: * develop
 git checkout develop
 git pull origin develop
 git checkout -b {git_version}/{type}/{story-key}
+# Ex: git checkout -b alpha/feat/1-3-better-auth-tenantguard
 ```
 
-### Workflow Git — Fin de story
+> ❌ **INTERDIT** : Implémenter directement sur `develop`, `main` ou `staging`.
+> Toute implémentation sans branche feature dédiée est une violation de convention.
+
+### Workflow Git — Fin de story — OBLIGATOIRE
 
 ```bash
-git add -A
-git commit -m "{type}({story-key}): description en français"
-git push origin {branch-name}
-# Ouvrir une PR vers develop
+# Stager UNIQUEMENT les fichiers de la File List de la story (pas git add -A)
+git add packages/shared/src/schema/tenants.ts apps/api/src/...
+
+# Commit en français, format Conventional Commits
+git commit -m "feat(story-1-2): définir le schéma Drizzle ORM complet et seed exercices globaux"
+
+# NE PAS push sans demande explicite — la PR sera créée séparément
 ```
+
+> ❌ **INTERDIT** : Terminer une story sans commit.
+> ❌ **INTERDIT** : Utiliser `git add -A` (risque d'inclure des fichiers secrets ou non voulus).
+> ✅ **OBLIGATOIRE** : Mettre à jour `sprint-status.yaml` (`in-progress` → `review`) après le commit.
 
 ### Format des messages de commit
 
