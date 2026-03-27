@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "dev": "bun --env-file ../../.env.local --watch src/main.ts",
     "start:dev": "bun --watch src/main.ts",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

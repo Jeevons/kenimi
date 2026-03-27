@@ -1,0 +1,12 @@
+# docker-compose.override.yml
+# Dev local uniquement — auto-mergé par Docker Compose
+# Expose les ports pour les outils locaux (TablePlus, Redis Insight, etc.)
+
+services:
+  postgres:
+    ports:
+      - '5432:5432'
+
+  redis:
+    ports:
+      - '6379:6379'
