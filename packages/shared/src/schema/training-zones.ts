@@ -16,6 +16,6 @@ export const trainingZones = pgTable('training_zones', {
 ]))
 
 // Renommé TrainingZoneRecord pour éviter le conflit avec l'interface TrainingZone de calculations.ts (Story 1.1)
-// Story 1.4 alignera les noms lors de l'implémentation des formules
+// Story 1.5 aligne l'interface TrainingZone (maxLoad: number | null) — compatible avec ce schéma nullable
 export type TrainingZoneRecord = typeof trainingZones.$inferSelect
 export type NewTrainingZone = typeof trainingZones.$inferInsert
