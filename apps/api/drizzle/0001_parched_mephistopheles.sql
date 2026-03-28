@@ -1,0 +1,4 @@
+ALTER TABLE "tenants" ADD CONSTRAINT "chronological_dates" CHECK ("tenants"."trial_ends_at" <= "tenants"."subscription_ends_at");--> statement-breakpoint
+ALTER TABLE "test_entries" ADD CONSTRAINT "positive_test_metrics" CHECK ("test_entries"."load" >= 0 AND "test_entries"."reps" >= 0);--> statement-breakpoint
+ALTER TABLE "calculation_results" ADD CONSTRAINT "valid_r_squared" CHECK ("calculation_results"."r_squared" >= 0 AND "calculation_results"."r_squared" <= 1);--> statement-breakpoint
+ALTER TABLE "training_zones" ADD CONSTRAINT "logical_zone_boundaries" CHECK ("training_zones"."min_load" <= "training_zones"."max_load");

@@ -1,4 +1,5 @@
-import { pgTable, uuid, varchar, text, boolean, integer, timestamp, pgEnum } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, varchar, text, boolean, integer, timestamp, pgEnum, check } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 
 export const subscriptionStatusEnum = pgEnum('subscription_status', [
   'trial', 'active', 'past_due', 'expired', 'tester'
@@ -31,7 +32,9 @@ export const tenants = pgTable('tenants', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
   deletedAt: timestamp('deleted_at'),
-})
+}, (table) => ([
+  check('chronological_dates', sql`${table.trialEndsAt} <= ${table.subscriptionEndsAt}`),
+]))
 
 export type Tenant = typeof tenants.$inferSelect
 export type NewTenant = typeof tenants.$inferInsert

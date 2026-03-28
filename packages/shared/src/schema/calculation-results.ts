@@ -1,4 +1,5 @@
-import { pgTable, uuid, numeric, varchar, timestamp } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, numeric, varchar, timestamp, check } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 import { testSessions, testModeEnum } from './test-sessions'
 
 export const calculationResults = pgTable('calculation_results', {
@@ -14,7 +15,9 @@ export const calculationResults = pgTable('calculation_results', {
   calculatedAt: timestamp('calculated_at').notNull().defaultNow(),
   // Valeurs valides : 'nuzzo_2024' | 'epley_1985' | 'brzycki_1993' | 'mayhew_1992' (type FormulaId — Story 1.4)
   formulaVersion: varchar('formula_version', { length: 50 }).notNull().default('nuzzo_2024'),
-})
+}, (table) => ([
+  check('valid_r_squared', sql`${table.rSquared} >= 0 AND ${table.rSquared} <= 1`),
+]))
 
 export type CalculationResult = typeof calculationResults.$inferSelect
 export type NewCalculationResult = typeof calculationResults.$inferInsert

@@ -1,4 +1,5 @@
-import { pgTable, uuid, varchar, numeric } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, varchar, numeric, check } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 import { calculationResults } from './calculation-results'
 
 export const trainingZones = pgTable('training_zones', {
@@ -10,7 +11,9 @@ export const trainingZones = pgTable('training_zones', {
   minLoad: numeric('min_load', { precision: 6, scale: 2 }).notNull(),
   maxLoad: numeric('max_load', { precision: 6, scale: 2 }),
   reference: varchar('reference', { length: 255 }),
-})
+}, (table) => ([
+  check('logical_zone_boundaries', sql`${table.minLoad} <= ${table.maxLoad}`),
+]))
 
 // Renommé TrainingZoneRecord pour éviter le conflit avec l'interface TrainingZone de calculations.ts (Story 1.1)
 // Story 1.4 alignera les noms lors de l'implémentation des formules
