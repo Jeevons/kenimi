@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, boolean, timestamp, pgEnum, jsonb } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, varchar, text, boolean, timestamp, pgEnum, jsonb } from 'drizzle-orm/pg-core'
 import { tenants } from './tenants'
 
 export const userRoleEnum = pgEnum('user_role', ['owner', 'member', 'admin'])
@@ -8,7 +8,8 @@ export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
   email: varchar('email', { length: 255 }).notNull().unique(),
-  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  betterAuthUserId: text('better_auth_user_id').unique(),  // lien vers Better Auth user.id
+  passwordHash: varchar('password_hash', { length: 255 }),  // nullable — Better Auth gère les credentials dans account
   firstName: varchar('first_name', { length: 100 }).notNull(),
   lastName: varchar('last_name', { length: 100 }).notNull(),
   role: userRoleEnum('role').notNull().default('member'),
