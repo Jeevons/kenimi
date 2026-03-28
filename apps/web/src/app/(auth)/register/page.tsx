@@ -46,7 +46,7 @@ export default function RegisterPage() {
     const result = registerSchema.safeParse(formData)
     if (!result.success) {
       const fieldErrors: typeof errors = {}
-      result.error.issues.forEach((err: { path: (string | number)[]; message: string }) => {
+      result.error.issues.forEach((err) => {
         const field = err.path[0] as keyof RegisterForm
         fieldErrors[field] = err.message
       })
