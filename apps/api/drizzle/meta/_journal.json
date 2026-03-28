@@ -15,6 +15,13 @@
       "when": 1774688732822,
       "tag": "0001_parched_mephistopheles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1774689985856,
+      "tag": "0002_big_vanisher",
+      "breakpoints": true
     }
   ]
 }
