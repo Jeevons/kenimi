@@ -5,6 +5,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "test": "bun test",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
