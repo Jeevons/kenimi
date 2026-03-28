@@ -50,6 +50,14 @@ describe('polynomialNuzzo2024', () => {
       expect(val).toBeLessThanOrEqual(100)
     }
   })
+
+  it('throws for non-integer reps (e.g. 1.5)', () => {
+    expect(() => polynomialNuzzo2024(1.5)).toThrow()
+  })
+
+  it('throws for reps > 36 (Brzycki undefined)', () => {
+    expect(() => polynomialNuzzo2024(37)).toThrow()
+  })
 })
 
 describe('roundLoad', () => {
@@ -76,6 +84,10 @@ describe('roundLoad', () => {
   it('roundLoad(0.6, 0.25) = 0.5', () => {
     expect(roundLoad(0.6, 0.25)).toBeCloseTo(0.5, 5)
   })
+
+  it('uses default step 0.5 when not specified', () => {
+    expect(roundLoad(73.27)).toBe(73.5)
+  })
 })
 
 describe('calculateOneRMSingle', () => {
@@ -99,6 +111,14 @@ describe('calculateOneRMSingle', () => {
     const result = calculateOneRMSingle(100, 1)
     expect(result.oneRM).toBeCloseTo(100, 4)
     expect(result.percentOneRM).toBe(100)
+  })
+
+  it('throws for load = 0', () => {
+    expect(() => calculateOneRMSingle(0, 8)).toThrow()
+  })
+
+  it('throws for negative load', () => {
+    expect(() => calculateOneRMSingle(-50, 8)).toThrow()
   })
 })
 
@@ -152,6 +172,10 @@ describe('linearRegression', () => {
     const result = linearRegression(points)
     expect(result.rSquared).toBeCloseTo(1, 5)
   })
+
+  it('throws if all points have identical reps (zero variance)', () => {
+    expect(() => linearRegression([{ load: 50, reps: 8 }, { load: 70, reps: 8 }])).toThrow()
+  })
 })
 
 describe('calculateTrainingZones', () => {
@@ -200,5 +224,13 @@ describe('calculateTrainingZones', () => {
     const pv = zones.find(z => z.name === 'puissance-vitesse')
     expect(pv?.minLoad).toBe(60)
     expect(pv?.maxLoad).toBe(100)
+  })
+
+  it('throws for oneRM = 0', () => {
+    expect(() => calculateTrainingZones(0)).toThrow()
+  })
+
+  it('throws for negative oneRM', () => {
+    expect(() => calculateTrainingZones(-100)).toThrow()
   })
 })

@@ -34,7 +34,7 @@ export interface LinearRegressionResult {
  * Source: Nuzzo JL et al. (2024) Repetitions-to-Failure Prediction
  * Valeurs arrondies à 2 décimales
  */
-const NUZZO_2024_TABLE: Record<number, number | undefined> = {
+const NUZZO_2024_TABLE: Record<number, number> = {
   1:  100.00,
   2:   97.50,
   3:   95.10,
@@ -68,20 +68,22 @@ const NUZZO_2024_TABLE: Record<number, number | undefined> = {
 }
 
 export function polynomialNuzzo2024(reps: number): number {
+  if (!Number.isInteger(reps)) throw new Error('reps must be an integer')
   if (reps < 1) throw new Error('reps must be >= 1')
+  if (reps > 36) throw new Error('reps > 36 is not supported (Brzycki formula undefined at reps >= 37)')
   if (reps > 30) {
-    // Extrapolation linéaire conservative pour reps > 30 (Brzycki fallback)
-    return Math.max(0, 102.78 - 2.78 * reps)
+    // Extrapolation Brzycki pour reps 31–36 : %1RM = 102.78 - 2.78 * reps
+    return 102.78 - 2.78 * reps
   }
-  const rounded = Math.round(reps)
-  return NUZZO_2024_TABLE[rounded] ?? (NUZZO_2024_TABLE[30] as number)
+  return NUZZO_2024_TABLE[reps]!
 }
 
-export function roundLoad(value: number, step: 0.25 | 0.5 | 1.0 | 2.5): number {
+export function roundLoad(value: number, step: 0.25 | 0.5 | 1.0 | 2.5 = 0.5): number {
   return Math.round(value / step) * step
 }
 
 export function calculateOneRMSingle(load: number, reps: number): OneRMSingleResult {
+  if (load <= 0) throw new Error('load must be > 0')
   const percent = polynomialNuzzo2024(reps)
   const exact = parseFloat(((100 * load) / percent).toFixed(4))
   const rounded = roundLoad(exact, 0.5)
@@ -101,7 +103,9 @@ export function linearRegression(points: RegressionPoint[]): LinearRegressionRes
   const sumXY = points.reduce((s, p) => s + p.reps * p.load, 0)
   const sumX2 = points.reduce((s, p) => s + p.reps * p.reps, 0)
 
-  const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX)
+  const denom = n * sumX2 - sumX * sumX
+  if (denom === 0) throw new Error('Cannot compute regression: all points have identical reps values')
+  const slope = (n * sumXY - sumX * sumY) / denom
   const intercept = (sumY - slope * sumX) / n
 
   const yMean = sumY / n
@@ -120,6 +124,8 @@ export function linearRegression(points: RegressionPoint[]): LinearRegressionRes
 }
 
 export function calculateTrainingZones(oneRM: number): TrainingZone[] {
+  if (oneRM <= 0) throw new Error('oneRM must be > 0')
+
   const definitions: Array<{
     name: string
     minPercent: number
