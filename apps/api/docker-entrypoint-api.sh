@@ -7,11 +7,11 @@ PG_TIMEOUT=120
 PG_ELAPSED=0
 PG_DELAY=1
 
-until bun -e "
-  const { Pool } = await import('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  await pool.query('SELECT 1');
-  await pool.end();
+cd /app/apps/api && until bun -e "
+  import postgres from 'postgres';
+  const sql = postgres(process.env.DATABASE_URL);
+  await sql\`SELECT 1\`;
+  await sql.end();
   console.log('ok');
 " 2>/dev/null | grep -q ok; do
   if [ $PG_ELAPSED -ge $PG_TIMEOUT ]; then

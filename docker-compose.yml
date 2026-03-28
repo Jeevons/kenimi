@@ -38,12 +38,14 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: kenimi-api
     restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-kenimi}:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-kenimi_db}
       REDIS_URL: redis://redis:6379
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
-      WEB_URL: ${WEB_URL}
     ports:
       - '3001:3001'
     depends_on:
@@ -58,8 +60,13 @@ services:
       dockerfile: apps/web/Dockerfile
     container_name: kenimi-web
     restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:3001}
     ports:
       - '3000:3000'
     depends_on:
