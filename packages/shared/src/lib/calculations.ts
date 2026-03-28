@@ -34,7 +34,7 @@ export interface LinearRegressionResult {
  * Source: Nuzzo JL et al. (2024) Repetitions-to-Failure Prediction
  * Valeurs arrondies à 2 décimales
  */
-const NUZZO_2024_TABLE: Record<number, number> = {
+const NUZZO_2024_TABLE: Record<number, number | undefined> = {
   1:  100.00,
   2:   97.50,
   3:   95.10,
