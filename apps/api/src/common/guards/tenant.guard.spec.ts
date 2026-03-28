@@ -31,7 +31,7 @@ describe('TenantGuard', () => {
     mockGetSession.mockClear()
   })
 
-  it('bypasse les routes /auth/', async () => {
+  it('bypasse les routes /api/auth (startsWith)', async () => {
     const ctx = makeContext('/api/auth/sign-in')
     const result = await guard.canActivate(ctx)
     expect(result).toBe(true)

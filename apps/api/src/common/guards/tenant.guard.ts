@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common'
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Logger } from '@nestjs/common'
 import { Request } from 'express'
 import { auth } from '../../auth/auth.config'
 
@@ -11,18 +11,23 @@ declare module 'express' {
 
 @Injectable()
 export class TenantGuard implements CanActivate {
+  private readonly logger = new Logger(TenantGuard.name)
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>()
 
-    // Bypass : routes Better Auth (ne passent normalement pas par NestJS)
-    if (request.url.includes('/auth/')) {
+    // Bypass : routes Better Auth — vérification ancrée sur le préfixe /api/auth
+    if (request.url.startsWith('/api/auth')) {
       return true
     }
 
     // Récupérer la session Better Auth
     const session = await auth.api.getSession({
       headers: new Headers(request.headers as Record<string, string>),
-    }).catch(() => null)
+    }).catch((err: unknown) => {
+      this.logger.error('getSession failed — infrastructure error', err)
+      return null
+    })
 
     // activeOrganizationId injecté par le plugin organization
     const tenantId = session?.session?.activeOrganizationId
