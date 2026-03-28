@@ -5,6 +5,7 @@ import postgres from 'postgres'
 import { organization } from 'better-auth/plugins'
 import { magicLink } from 'better-auth/plugins'
 import { twoFactor } from 'better-auth/plugins'
+import { dash } from '@better-auth/infra'
 import * as schema from '@kenimi/shared'
 
 // Connexion directe — ne pas réutiliser DatabaseService (évite dépendance circulaire)
@@ -35,6 +36,7 @@ export const auth = betterAuth({
       },
     }),
     twoFactor(),
+    dash(),
     // Note: stripe plugin configuré en Story 6.x
   ],
 })

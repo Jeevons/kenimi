@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+.next
+
+# Dev/CI files
+.git
+.github
+.gitignore
+.env*
+!stack.env
+
+# Output and artifacts
+_bmad-output
+_bmad
+.agent
+docs
+backups
+
+# Misc
+*.md
+!README.md
+.DS_Store
+.turbo
