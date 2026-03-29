@@ -38,7 +38,6 @@ export function AuthSidePanel() {
     <div className="relative h-full w-full bg-gray-900 [clip-path:inset(0_round_12rem_0_12rem_0)]">
       {/* Carousel images */}
       {IMAGES.map((image, index) => (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           key={image.src}
           src={image.src}
