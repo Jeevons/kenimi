@@ -1,10 +1,17 @@
-import { Controller, Get, Query, ServiceUnavailableException } from '@nestjs/common'
+import { Controller, Get, Query, ServiceUnavailableException, UseGuards, Req, UnauthorizedException, ForbiddenException } from '@nestjs/common'
+import type { Request } from 'express'
 import { user as authUser } from '@kenimi/shared'
 import { eq } from 'drizzle-orm'
 import { db } from './auth.config'
+import { AuthGuard } from '../common/guards/auth.guard'
+import { TenantGuard } from '../common/guards/tenant.guard'
+import { AuthService } from './auth.service'
+import { AuthMeResponseDto } from './dto/auth-me-response.dto'
 
 @Controller('auth')
 export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
   @Get('email-available')
   async emailAvailable(@Query('email') email: string): Promise<{ available: boolean }> {
     if (!email) return { available: true }
@@ -18,5 +25,18 @@ export class AuthController {
     } catch {
       throw new ServiceUnavailableException('DATABASE_UNAVAILABLE')
     }
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard, TenantGuard)
+  async getMe(@Req() request: Request): Promise<AuthMeResponseDto> {
+    if (!request.user?.id) throw new UnauthorizedException('SESSION_INVALID')
+    if (!request.tenantId) throw new ForbiddenException('TENANT_NOT_BOUND')
+      
+    return this.authService.getMe(
+      request.user.id, 
+      request.tenantId,
+      request.user.emailVerified
+    )
   }
 }
