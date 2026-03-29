@@ -28,10 +28,9 @@ export function PasswordInput({ id, placeholder, value, onChange, disabled }: Pa
       />
       <button
         type="button"
-        tabIndex={-1}
         aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
         onClick={() => setVisible((v) => !v)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-600 disabled:pointer-events-none"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] disabled:pointer-events-none"
         disabled={disabled}
       >
         {visible ? <Eye className="h-4 w-4" /> : <EyeClosed className="h-4 w-4" />}

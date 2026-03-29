@@ -69,12 +69,17 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       const checkRes = await fetch(
         `${apiUrl}/api/v1/auth/email-available?email=${encodeURIComponent(formData.email)}`,
       )
-      if (!checkRes.ok) throw new Error('Email check failed')
-      const { available } = await checkRes.json() as { available: boolean }
-      if (!available) {
-        setServerError('EMAIL_TAKEN')
-        setIsLoading(false)
-        return
+      if (checkRes.status === 503) {
+        // Base temporairement indisponible — on laisse Better Auth gérer
+      } else if (!checkRes.ok) {
+        throw new Error('Email check failed')
+      } else {
+        const { available } = await checkRes.json() as { available: boolean }
+        if (!available) {
+          setServerError('EMAIL_TAKEN')
+          setIsLoading(false)
+          return
+        }
       }
 
       const result = await signUp.email({

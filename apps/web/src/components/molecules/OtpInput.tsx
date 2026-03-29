@@ -63,7 +63,7 @@ export function OtpInput({ length = 6, value, onChange, disabled, state = 'idle'
   }
 
   return (
-    <div className="flex justify-center gap-2.5">
+    <div role="group" aria-label="Code de vérification" className="flex justify-center gap-2.5">
       {Array.from({ length }, (_, i) => (
         <input
           key={i}
@@ -74,6 +74,7 @@ export function OtpInput({ length = 6, value, onChange, disabled, state = 'idle'
           inputMode="numeric"
           maxLength={1}
           value={digits[i] ?? ''}
+          aria-label={`Chiffre ${i + 1} sur ${length}`}
           onChange={(e) => handleChange(i, e)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}

@@ -17,7 +17,9 @@ if (!secret) throw new Error('BETTER_AUTH_SECRET is not defined')
 const client = postgres(databaseUrl)
 export const db = drizzle(client, { schema })
 
-const resend = new Resend(process.env['RESEND_API_KEY'])
+const resendApiKey = process.env['RESEND_API_KEY']
+if (!resendApiKey) throw new Error('RESEND_API_KEY is not defined')
+const resend = new Resend(resendApiKey)
 const EMAIL_FROM = process.env['RESEND_FROM'] ?? 'Kenimi <noreply@kenimi.com>'
 
 const OTP_EXPIRES_IN = 600 // secondes — changer ici met à jour l'email automatiquement
@@ -50,11 +52,8 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          // Garde : user.name requis pour créer org/tenant
-          if (!user.name?.trim()) {
-            console.error(`[databaseHooks] user.name manquant pour user ${user.id} — org/tenant non créés`)
-            return
-          }
+          // Garde : user.name requis — dériver depuis l'email si absent
+          const resolvedName = user.name?.trim() || user.email.split('@')[0] || 'utilisateur'
 
           // Idempotence : si un business user existe déjà pour ce Better Auth user, on skip
           const [existing] = await db
@@ -65,10 +64,10 @@ export const auth = betterAuth({
           if (existing) return
 
           const orgId = crypto.randomUUID()
-          const nameParts = user.name.trim().split(/\s+/)
-          const firstName: string = String(nameParts[0] ?? user.email)
+          const nameParts = resolvedName.split(/\s+/)
+          const firstName: string = String(nameParts[0])
           const lastName: string = nameParts.slice(1).join(' ')
-          const baseSlug = slugify(user.name) || 'org'
+          const baseSlug = slugify(resolvedName) || 'org'
           const orgSlug = `${baseSlug}-${orgId.replace(/-/g, '').slice(0, 12)}`
           const tenantId = crypto.randomUUID()
 
@@ -77,7 +76,7 @@ export const auth = betterAuth({
             await db.transaction(async (tx) => {
               await tx.insert(schema.organization).values({
                 id: orgId,
-                name: user.name,
+                name: resolvedName,
                 slug: orgSlug,
                 createdAt: new Date(),
               })
@@ -93,7 +92,7 @@ export const auth = betterAuth({
               await tx.insert(schema.tenants).values({
                 id: tenantId,
                 organizationId: orgId,
-                name: user.name,
+                name: resolvedName,
                 slug: orgSlug,
                 email: user.email,
                 subscriptionStatus: 'trial',
@@ -111,7 +110,6 @@ export const auth = betterAuth({
               })
             })
           } catch (err) {
-            console.error(`[databaseHooks] Échec transaction org/tenant pour user ${user.id}:`, err)
             throw err
           }
         },
@@ -201,7 +199,6 @@ export const auth = betterAuth({
 </html>`,
         })
         if (error) {
-          console.error('[Resend] Échec envoi OTP à', email, error)
           throw new Error(`OTP delivery failed: ${error.message}`)
         }
       },

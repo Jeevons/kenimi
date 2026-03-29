@@ -19,8 +19,9 @@ export function middleware(request: NextRequest) {
   const sessionCookie = request.cookies.get(SESSION_COOKIE)
 
   if (!sessionCookie && !isPublicPath) {
+    const { search } = request.nextUrl
     const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('callbackUrl', pathname)
+    loginUrl.searchParams.set('callbackUrl', `${pathname}${search}`)
     return NextResponse.redirect(loginUrl)
   }
 

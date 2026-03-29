@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common'
+import { Controller, Get, Query, ServiceUnavailableException } from '@nestjs/common'
 import { user as authUser } from '@kenimi/shared'
 import { eq } from 'drizzle-orm'
 import { db } from './auth.config'
@@ -15,12 +15,8 @@ export class AuthController {
         .where(eq(authUser.email, email.toLowerCase().trim()))
         .limit(1)
       return { available: !existing }
-    } catch (err: unknown) {
-      const e = err as Record<string, unknown>
-      console.error('[email-available] message:', e['message'])
-      console.error('[email-available] cause:', e['cause'])
-      console.error('[email-available] code:', e['code'])
-      return { available: false } // fail closed — erreur DB = considérer email pris
+    } catch {
+      throw new ServiceUnavailableException('DATABASE_UNAVAILABLE')
     }
   }
 }
