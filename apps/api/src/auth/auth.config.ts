@@ -46,7 +46,12 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    requireEmailVerification: true,
+    requireEmailVerification: false, // On autorise la session, le middleware gère le blocage
+  },
+  rateLimit: {
+    enabled: true,
+    windowSize: 1800, // 30 minutes
+    maxRequests: 5,
   },
   databaseHooks: {
     user: {
@@ -128,7 +133,7 @@ export const auth = betterAuth({
     emailOTP({
       otpLength: 6,
       expiresIn: OTP_EXPIRES_IN,
-      sendVerificationOnSignUp: true,
+      sendVerificationOnSignUp: false, // L'envoi est déclenché manuellement dans RegisterForm (coordonné avec le cookie sécurisé)
       overrideDefaultEmailVerification: true,
       storeOTP: 'hashed',
       allowedAttempts: 5,

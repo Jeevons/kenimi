@@ -6,7 +6,8 @@ import { z } from 'zod'
 import { FormField } from '@/components/molecules/FormField'
 import { PasswordInput } from '@/components/molecules/PasswordInput'
 import { inputBase } from '@/lib/design-tokens' // utilisé pour les champs texte/email
-import { signUp } from '@/lib/auth-client'
+import { authClient, signUp } from '@/lib/auth-client'
+import { prepareEmailVerification } from '@/app/(auth)/verify-email/actions'
 
 const registerSchema = z
   .object({
@@ -105,6 +106,16 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         }
         return
       }
+
+      // UX : On déclenche l'envoi de l'OTP immédiatement après l'inscription
+      // et on prépare le cookie sécurisé.
+      await Promise.all([
+        authClient.emailOtp.sendVerificationOtp({
+          email: formData.email,
+          type: 'email-verification',
+        }),
+        prepareEmailVerification(formData.email),
+      ])
 
       if (onSuccess) {
         onSuccess(formData.email)

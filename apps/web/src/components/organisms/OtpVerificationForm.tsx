@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
 import { OtpInput } from '@/components/molecules/OtpInput'
 import { authClient } from '@/lib/auth-client'
 
@@ -12,7 +11,6 @@ interface OtpVerificationFormProps {
 }
 
 export function OtpVerificationForm({ email }: OtpVerificationFormProps) {
-  const router = useRouter()
   const [otp, setOtp] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -38,7 +36,7 @@ export function OtpVerificationForm({ email }: OtpVerificationFormProps) {
         const msg = error.message?.toLowerCase() ?? ''
         if (msg.includes('already verified') || msg.includes('email verified')) {
           setError(null)
-          router.push('/login?verified=1')
+          window.location.href = '/dashboard' // Force redirection propre
         } else {
           setError('Code invalide ou expiré. Vérifiez et réessayez.')
           setOtp('')
@@ -46,20 +44,24 @@ export function OtpVerificationForm({ email }: OtpVerificationFormProps) {
         return
       }
       setIsSuccess(true)
-      setTimeout(() => router.push('/dashboard'), 1200)
+      // On force le rechargement complet vers dashboard pour que le middleware 
+      // et le serveur voient la session mise à jour (emailVerified: true)
+      setTimeout(() => {
+        window.location.href = '/dashboard'
+      }, 1200)
     } catch {
       setError('Une erreur est survenue. Réessayez.')
     } finally {
       setIsLoading(false)
     }
-  }, [email, router])
+  }, [email])
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     await handleVerify(otp)
   }
 
-  const handleResend = async () => {
+  const handleResend = useCallback(async () => {
     setError(null)
     try {
       const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' })
@@ -72,7 +74,7 @@ export function OtpVerificationForm({ email }: OtpVerificationFormProps) {
     } catch {
       setError('Impossible de renvoyer le code. Réessayez.')
     }
-  }
+  }, [email])
 
   // Auto-submit quand les 6 cases sont remplies
   useEffect(() => {

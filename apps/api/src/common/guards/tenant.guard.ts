@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Logger } from '@nestjs/common'
-import { Request } from 'express'
+import type { Request } from 'express'
 import { auth } from '../../auth/auth.config'
 import { TenantsService } from '../../tenants/tenants.service'
 
