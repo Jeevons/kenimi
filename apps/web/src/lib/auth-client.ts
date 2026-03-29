@@ -1,7 +1,5 @@
 import { createAuthClient } from 'better-auth/react'
-import { organizationClient } from 'better-auth/client/plugins'
-import { twoFactorClient } from 'better-auth/client/plugins'
-import { magicLinkClient } from 'better-auth/client/plugins'
+import { organizationClient, twoFactorClient, magicLinkClient, emailOTPClient } from 'better-auth/client/plugins'
 import { sentinelClient } from '@better-auth/infra/client'
 
 export const authClient = createAuthClient({
@@ -10,6 +8,7 @@ export const authClient = createAuthClient({
     organizationClient(),
     twoFactorClient(),
     magicLinkClient(),
+    emailOTPClient(),
     sentinelClient(),
   ],
 })

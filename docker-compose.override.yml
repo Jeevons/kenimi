@@ -10,3 +10,9 @@ services:
   redis:
     ports:
       - '6379:6379'
+
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - '8080:8080'

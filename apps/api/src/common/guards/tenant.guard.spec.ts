@@ -1,6 +1,7 @@
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 import { ForbiddenException } from '@nestjs/common'
 import { TenantGuard } from './tenant.guard'
+import type { TenantsService } from '../../tenants/tenants.service'
 
 // Mock du module auth.config
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -13,6 +14,12 @@ mock.module('../../auth/auth.config', () => ({
     },
   },
 }))
+
+// Mock TenantsService
+const mockFindByOrganizationId = mock(async (_orgId: string) => null as { id: string; subscriptionStatus: string } | null)
+const mockTenantsService = {
+  findByOrganizationId: mockFindByOrganizationId,
+} as unknown as TenantsService
 
 function makeContext(url: string, headers: Record<string, string> = {}) {
   const request = { url, headers, tenantId: undefined as string | undefined }
@@ -27,8 +34,9 @@ describe('TenantGuard', () => {
   let guard: TenantGuard
 
   beforeEach(() => {
-    guard = new TenantGuard()
+    guard = new TenantGuard(mockTenantsService)
     mockGetSession.mockClear()
+    mockFindByOrganizationId.mockClear()
   })
 
   it('bypasse les routes /api/auth (startsWith)', async () => {
@@ -50,9 +58,19 @@ describe('TenantGuard', () => {
     await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException)
   })
 
-  it('injecte tenantId et retourne true si activeOrganizationId présent', async () => {
+  it('lève ForbiddenException si tenant introuvable en DB', async () => {
+    mockGetSession.mockResolvedValue({ session: { activeOrganizationId: 'org-123' } })
+    mockFindByOrganizationId.mockResolvedValue(null)
+    const ctx = makeContext('/api/v1/patients')
+    await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException)
+  })
+
+  it('injecte tenantId (UUID) et retourne true si tenant trouvé', async () => {
     const orgId = 'org-123'
+    const tenantUuid = 'tenant-uuid-456'
     mockGetSession.mockResolvedValue({ session: { activeOrganizationId: orgId } })
+    mockFindByOrganizationId.mockResolvedValue({ id: tenantUuid, subscriptionStatus: 'trial' })
+
     const request = { url: '/api/v1/patients', headers: {}, tenantId: undefined as string | undefined }
     const ctx = {
       switchToHttp: () => ({
@@ -62,6 +80,7 @@ describe('TenantGuard', () => {
 
     const result = await guard.canActivate(ctx)
     expect(result).toBe(true)
-    expect(request.tenantId).toBe(orgId)
+    expect(request.tenantId).toBe(tenantUuid)
+    expect(mockFindByOrganizationId).toHaveBeenCalledWith(orgId)
   })
 })

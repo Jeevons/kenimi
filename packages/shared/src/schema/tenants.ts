@@ -24,6 +24,7 @@ export const tenants = pgTable('tenants', {
   subscriptionEndsAt: timestamp('subscription_ends_at'),
   stripeCustomerId: varchar('stripe_customer_id', { length: 255 }).unique(),
   stripeSubscriptionId: varchar('stripe_subscription_id', { length: 255 }).unique(),
+  organizationId: text('organization_id').unique(),  // Better Auth org.id
   // Formule 1RM par défaut du cabinet (configurable dans les paramètres)
   // Valeurs valides : 'nuzzo_2024' | 'epley_1985' | 'brzycki_1993' | 'mayhew_1992'
   defaultFormula: varchar('default_formula', { length: 50 }).notNull().default('nuzzo_2024'),

@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Logger } from '@nestjs/common'
 import { Request } from 'express'
 import { auth } from '../../auth/auth.config'
+import { TenantsService } from '../../tenants/tenants.service'
 
 // Étendre le type Request Express pour inclure tenantId
 declare module 'express' {
@@ -12,6 +13,8 @@ declare module 'express' {
 @Injectable()
 export class TenantGuard implements CanActivate {
   private readonly logger = new Logger(TenantGuard.name)
+
+  constructor(private readonly tenantsService: TenantsService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>()
@@ -29,14 +32,19 @@ export class TenantGuard implements CanActivate {
       return null
     })
 
-    // activeOrganizationId injecté par le plugin organization
-    const tenantId = session?.session?.activeOrganizationId
-
-    if (!tenantId) {
+    // activeOrganizationId injecté par le plugin organization (text, ID Better Auth)
+    const organizationId = session?.session?.activeOrganizationId
+    if (!organizationId) {
       throw new ForbiddenException('FORBIDDEN')
     }
 
-    request.tenantId = tenantId
+    // Résolution organizationId (Better Auth text) → tenant.id (UUID)
+    const tenant = await this.tenantsService.findByOrganizationId(organizationId)
+    if (!tenant) {
+      throw new ForbiddenException('TENANT_NOT_FOUND')
+    }
+
+    request.tenantId = tenant.id
     return true
   }
 }
