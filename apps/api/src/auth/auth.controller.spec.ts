@@ -22,6 +22,8 @@ describe('AuthController', () => {
           firstName: 'Test',
           lastName: 'User',
           emailVerified: true,
+          rppsNumber: null,
+          preferences: null,
         },
         tenant: {
           id: 'tenant-123',
@@ -29,6 +31,12 @@ describe('AuthController', () => {
           subscriptionStatus: 'active',
           trialEndsAt: null,
         },
+      })),
+      updateMe: mock(() => Promise.resolve({
+        firstName: 'Test',
+        lastName: 'User',
+        rppsNumber: null,
+        preferences: null,
       })),
     }
     controller = new AuthController(authService)
@@ -62,9 +70,48 @@ describe('AuthController', () => {
 
     it('should throw ForbiddenException if no tenant bound in session', async () => {
       const mockRequest = { user: { id: '123' } } as unknown as Request
-      
+
       try {
         await controller.getMe(mockRequest)
+        expect(false).toBe(true)
+      } catch (e: any) {
+        expect(e).toBeInstanceOf(ForbiddenException)
+        expect(e.message).toBe('TENANT_NOT_BOUND')
+      }
+    })
+  })
+
+  describe('updateMe (PUT /auth/me)', () => {
+    it('should call authService.updateMe and return the result', async () => {
+      const mockRequest = {
+        user: { id: 'better-auth-id-123', emailVerified: true },
+        tenantId: 'tenant-123',
+      } as unknown as Request
+      const dto = { firstName: 'Nouveau', lastName: 'Nom' }
+
+      const result = await controller.updateMe(mockRequest, dto as any)
+
+      expect(authService.updateMe).toHaveBeenCalledWith('better-auth-id-123', 'tenant-123', dto)
+      expect(result).toBeDefined()
+    })
+
+    it('should throw UnauthorizedException if no user in session', async () => {
+      const mockRequest = { tenantId: 'tenant-123' } as unknown as Request
+
+      try {
+        await controller.updateMe(mockRequest, {} as any)
+        expect(false).toBe(true)
+      } catch (e: any) {
+        expect(e).toBeInstanceOf(UnauthorizedException)
+        expect(e.message).toBe('SESSION_INVALID')
+      }
+    })
+
+    it('should throw ForbiddenException if no tenant in session', async () => {
+      const mockRequest = { user: { id: '123' } } as unknown as Request
+
+      try {
+        await controller.updateMe(mockRequest, {} as any)
         expect(false).toBe(true)
       } catch (e: any) {
         expect(e).toBeInstanceOf(ForbiddenException)
