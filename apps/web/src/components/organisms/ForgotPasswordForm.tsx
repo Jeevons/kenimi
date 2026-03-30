@@ -40,9 +40,10 @@ export function ForgotPasswordForm() {
 
     setIsLoading(true)
     try {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
       await authClient.requestPasswordReset({
         email: formData.email,
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${appUrl}/reset-password`,
       })
     } catch {
       // Intentionnel : on affiche toujours le message de succès (anti-user-enumeration)
@@ -63,11 +64,22 @@ export function ForgotPasswordForm() {
         <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700">
           Vérifiez votre boîte de réception et vos spams.
         </div>
-        <p className="text-center text-sm text-[#64748B]">
-          <Link href="/login" className="font-semibold text-[#007AFF] hover:underline">
-            Retour à la connexion
-          </Link>
-        </p>
+        <div className="space-y-3 text-center text-sm text-[#64748B]">
+          <p>
+            <button
+              type="button"
+              onClick={() => setIsSubmitted(false)}
+              className="font-semibold text-[#007AFF] hover:underline"
+            >
+              Essayer une autre adresse
+            </button>
+          </p>
+          <p>
+            <Link href="/login" className="font-semibold text-[#007AFF] hover:underline">
+              Retour à la connexion
+            </Link>
+          </p>
+        </div>
       </>
     )
   }

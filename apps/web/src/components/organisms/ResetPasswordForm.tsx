@@ -33,7 +33,7 @@ export function ResetPasswordForm() {
   const [serverError, setServerError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
-  // AC3 : token absent → erreur directe
+  // AC3 : token absent → afficher erreur directement (après tous les hooks)
   if (!token) {
     return (
       <>

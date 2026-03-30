@@ -39,6 +39,7 @@ export function ChangePasswordForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
     setServerError(null)
     setIsSuccess(false)
 
@@ -62,8 +63,16 @@ export function ChangePasswordForm() {
       })
 
       if (error) {
-        // AC5 : mot de passe actuel incorrect
-        setServerError('Ancien mot de passe incorrect')
+        // AC5 : mot de passe actuel incorrect (INVALID_PASSWORD) ou autre erreur API
+        const isInvalidPassword =
+          error.status === 400 ||
+          error.message?.toLowerCase().includes('invalid') ||
+          error.message?.toLowerCase().includes('password')
+        setServerError(
+          isInvalidPassword
+            ? 'Ancien mot de passe incorrect'
+            : 'Une erreur est survenue. Réessayez.',
+        )
         setIsLoading(false)
         return
       }
