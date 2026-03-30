@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { AppSidebar } from '@/components/organisms/AppSidebar'
 
 async function getSession() {
   const reqHeaders = await headers()
@@ -28,8 +29,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA]">
-      {children}
+    <div className="flex h-screen overflow-hidden bg-[#F5F7FA]">
+      <AppSidebar user={session.user} />
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {children}
+      </div>
     </div>
   )
 }
