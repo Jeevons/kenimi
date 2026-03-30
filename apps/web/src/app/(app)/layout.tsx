@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#F3F5F8]">
+    <div className="flex flex-col h-screen overflow-hidden bg-[#F9FAFB]">
       <AppHeader user={session.user} />
       <div className="flex-1 overflow-hidden">
         {children}

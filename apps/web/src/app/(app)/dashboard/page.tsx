@@ -78,16 +78,8 @@ export default async function DashboardPage() {
   })
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="p-8 lg:p-10 max-w-[1400px] mx-auto">
-
-        {/* ── Page header ──────────────────────────────────── */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            {greeting}{firstName ? `, ${firstName}` : ''} 👋
-          </h1>
-          <p className="text-sm text-gray-400 mt-1 capitalize">{today}</p>
-        </div>
+    <div className="h-full">
+      <div className="p-8 mx-auto">
 
         {/* ── Main grid ────────────────────────────────────── */}
         <div className="grid grid-cols-12 gap-6">

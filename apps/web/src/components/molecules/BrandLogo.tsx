@@ -9,7 +9,7 @@ export function BrandLogo({ className, variant = 'blue' }: BrandLogoProps) {
   return (
     <div className={`flex items-center gap-2.5 ${className ?? ''}`}>
       <img src={src} alt="Kenimi logo" className="h-7 w-auto" />
-      <span className="text-xl font-bold tracking-tight text-gray-900">Kenimi</span>
+      <span className="text-xl tracking-tight text-gray-900">Kenimi</span>
     </div>
   )
 }

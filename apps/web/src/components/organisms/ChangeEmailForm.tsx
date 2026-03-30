@@ -53,7 +53,7 @@ export function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) {
 
       await authClient.changeEmail({
         newEmail,
-        callbackURL: `${window.location.origin}/settings/profile?emailChanged=true`,
+        callbackURL: `${window.location.origin}/settings?emailChanged=true`,
       })
       setSentEmail(newEmail)
       setIsSuccess(true)
