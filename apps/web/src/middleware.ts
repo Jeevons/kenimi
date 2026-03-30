@@ -7,6 +7,7 @@ const PUBLIC_PATHS = [
   '/register',
   '/verify-email',
   '/reset-password',
+  '/forgot-password',
   '/api/',
 ]
 

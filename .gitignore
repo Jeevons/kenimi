@@ -13,6 +13,9 @@ pnpm-lock.yaml
 dist/
 out/
 build/
+logo-kenimi.af
+logo-kenimi.af~lock~
+
 
 # Backups
 backups/

@@ -47,6 +47,57 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     requireEmailVerification: false, // On autorise la session, le middleware gère le blocage
+    resetPasswordTokenExpiresIn: 3600, // 1 heure (en secondes)
+    sendResetPassword: async ({ user, url }) => {
+      const { error } = await resend.emails.send({
+        from: EMAIL_FROM,
+        to: user.email,
+        subject: 'Réinitialisation de votre mot de passe — Kenimi',
+        html: `<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f5f7fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fa;padding:40px 16px;">
+    <tr><td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+        <tr><td style="padding-bottom:32px;">
+          <span style="font-size:20px;font-weight:700;color:#111827;letter-spacing:-0.5px;">Kenimi</span>
+        </td></tr>
+        <tr><td style="background:#ffffff;border-radius:16px;padding:40px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+          <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#111827;">Réinitialisation du mot de passe</p>
+          <p style="margin:0 0 28px;font-size:15px;color:#64748b;line-height:1.6;">
+            Vous avez demandé la réinitialisation de votre mot de passe. Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe.
+          </p>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+            <tr><td align="center">
+              <a href="${url}" style="display:inline-block;background:#007aff;color:#ffffff;font-size:16px;font-weight:600;padding:14px 32px;border-radius:10px;text-decoration:none;">
+                Réinitialiser mon mot de passe
+              </a>
+            </td></tr>
+          </table>
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#fffbeb;border-radius:10px;margin-bottom:28px;">
+            <tr><td style="padding:14px 16px;">
+              <p style="margin:0;font-size:13px;color:#92400e;line-height:1.5;">
+                <strong>Ce lien expire dans 1 heure.</strong><br>
+                Vous n'avez pas demandé cette réinitialisation ? Ignorez cet email.
+              </p>
+            </td></tr>
+          </table>
+          <p style="margin:0;font-size:14px;color:#64748b;line-height:1.6;">
+            L'équipe Kenimi
+          </p>
+        </td></tr>
+        <tr><td style="padding-top:24px;text-align:center;">
+          <p style="margin:0;font-size:12px;color:#94a3b8;">Kenimi · <a href="https://kenimi.fr" style="color:#94a3b8;">kenimi.fr</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`,
+      })
+      if (error) throw new Error(`Reset password email failed: ${error.message}`)
+    },
   },
   rateLimit: {
     enabled: true,
