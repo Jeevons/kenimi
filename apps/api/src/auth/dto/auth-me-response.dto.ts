@@ -5,6 +5,12 @@ export class AuthMeResponseDto {
     firstName: string
     lastName: string
     emailVerified: boolean
+    rppsNumber: string | null
+    preferences: {
+      roundingStep?: 0.25 | 0.5 | 1.0 | 2.5
+      defaultRER?: number
+      weightUnit?: 'kg'
+    } | null
   }
   tenant!: {
     id: string
