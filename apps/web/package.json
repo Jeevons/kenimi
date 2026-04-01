@@ -13,6 +13,7 @@
   "dependencies": {
     "@better-auth/infra": "^0.1.13",
     "@floating-ui/react": "^0.27.19",
+    "@hookform/resolvers": "^5.2.2",
     "@kenimi/shared": "workspace:*",
     "better-auth": "^1.5.6",
     "class-variance-authority": "^0.7.1",
@@ -23,6 +24,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-grid-layout": "^2.2.3",
+    "react-hook-form": "^7.72.0",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6"
   },

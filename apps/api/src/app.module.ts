@@ -3,8 +3,15 @@ import { HealthModule } from './health/health.module'
 import { DatabaseModule } from './database/database.module'
 import { AuthModule } from './auth/auth.module'
 import { TenantsModule } from './tenants/tenants.module'
+import { PatientsModule } from './patients/patients.module'
 
 @Module({
-  imports: [HealthModule, DatabaseModule, AuthModule, TenantsModule],
+  imports: [
+    HealthModule,
+    DatabaseModule,
+    AuthModule,
+    TenantsModule,
+    PatientsModule,
+  ],
 })
 export class AppModule {}

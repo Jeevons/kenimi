@@ -45,7 +45,12 @@ interface AppHeaderProps {
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Tableau de bord', available: true },
-  { href: '/patients', label: 'Patients', available: false },
+  {
+    href: '/patients',
+    label: 'Patients',
+    available: true,
+    matchPrefix: true as const,
+  },
   { href: '/sessions/new', label: 'Nouvelle session', available: false },
 ]
 
@@ -99,9 +104,27 @@ function MobileNav({
 
   const items = useMemo(
     () => [
-      { href: '/dashboard', label: 'Tableau de bord', available: true, icon: <LayoutDashboard className="h-4 w-4 opacity-70" /> },
-      { href: '/patients', label: 'Patients', available: false, icon: <Users className="h-4 w-4 opacity-40" /> },
-      { href: '/sessions/new', label: 'Nouvelle session', available: false, icon: <Plus className="h-4 w-4 opacity-40" /> },
+      {
+        href: '/dashboard',
+        label: 'Tableau de bord',
+        available: true,
+        matchPrefix: false as const,
+        icon: <LayoutDashboard className="h-4 w-4 opacity-70" />,
+      },
+      {
+        href: '/patients',
+        label: 'Patients',
+        available: true,
+        matchPrefix: true as const,
+        icon: <Users className="h-4 w-4 opacity-70" />,
+      },
+      {
+        href: '/sessions/new',
+        label: 'Nouvelle session',
+        available: false,
+        matchPrefix: false as const,
+        icon: <Plus className="h-4 w-4 opacity-40" />,
+      },
     ],
     [],
   )
@@ -161,7 +184,9 @@ function MobileNav({
               >
                 <div className="px-2 py-2">
                   {items.map((item) => {
-                    const active = pathname === item.href
+                    const active = item.matchPrefix
+                      ? pathname.startsWith(item.href)
+                      : pathname === item.href
                     if (!item.available) {
                       return (
                         <div
