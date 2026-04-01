@@ -2,10 +2,8 @@ import { createHmac, timingSafeEqual } from 'crypto'
 
 const EXPIRY_MS = 15 * 60 * 1000 // 15 minutes
 
-function requireSecretForSigning(): string {
-  const v = process.env.BETTER_AUTH_SECRET
-  if (!v) throw new Error('BETTER_AUTH_SECRET environment variable is required')
-  return v
+function getSecret(): string | undefined {
+  return process.env.BETTER_AUTH_SECRET
 }
 
 function signPayload(payload: string, secret: string): string {
@@ -21,7 +19,8 @@ function fromBase64url(str: string): string {
 }
 
 export function generateVerifyEmailToken(email: string): string {
-  const secret = requireSecretForSigning()
+  const secret = getSecret()
+  if (!secret) throw new Error('BETTER_AUTH_SECRET environment variable is required')
   const payload = toBase64url(JSON.stringify({ email, exp: Date.now() + EXPIRY_MS }))
   const sig = signPayload(payload, secret)
   return `${payload}.${sig}`
@@ -32,7 +31,7 @@ export function generateVerifyEmailToken(email: string): string {
  * la page /verify-email peut être évaluée avec un cookie factice ou sans env.
  */
 export function verifyVerifyEmailToken(token: string): string | null {
-  const secret = process.env.BETTER_AUTH_SECRET
+  const secret = getSecret()
   if (!secret) return null
 
   const dotIndex = token.lastIndexOf('.')
