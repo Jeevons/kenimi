@@ -110,7 +110,7 @@ function MobileNav({
     open,
     onOpenChange: setOpen,
     middleware: [
-      offset(({ placement }) => ({
+      offset(() => ({
         mainAxis: 8,
         crossAxis: narrowViewport ? 14 : 0,
       })),

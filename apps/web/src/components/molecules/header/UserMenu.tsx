@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ChevronDown, Settings, User } from 'lucide-react'
+import { ChevronDown, Settings } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   FloatingPortal,
