@@ -1,23 +1,10 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-
-async function getSession() {
-  const reqHeaders = await headers()
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-    const res = await fetch(`${apiUrl}/api/v1/auth/me`, {
-      headers: { cookie: reqHeaders.get('cookie') ?? '' },
-      cache: 'no-store',
-    })
-    if (!res.ok) return null
-    return await res.json()
-  } catch {
-    return null
-  }
-}
+import { AppHeader } from '@/components/organisms/AppHeader'
+import { getServerSession } from '@/lib/server-session'
+import { DashboardCustomizationProvider } from '@/components/providers/DashboardCustomizationProvider'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession()
+  const session = await getServerSession()
 
   if (!session?.user) {
     redirect('/login')
@@ -28,8 +15,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA]">
-      {children}
-    </div>
+    <DashboardCustomizationProvider>
+      <div className="flex flex-col h-screen overflow-hidden bg-[#F9FAFB]">
+        <AppHeader user={session.user} />
+        <div className="min-w-0 flex-1 overflow-hidden">
+          {children}
+        </div>
+      </div>
+    </DashboardCustomizationProvider>
   )
 }

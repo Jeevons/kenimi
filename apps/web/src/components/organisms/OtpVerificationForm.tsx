@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { Loader2, Check } from 'lucide-react'
 import { OtpInput } from '@/components/molecules/OtpInput'
 import { authClient } from '@/lib/auth-client'
 
@@ -126,17 +127,12 @@ export function OtpVerificationForm({ email }: OtpVerificationFormProps) {
         >
           {isLoading ? (
             <span className="flex items-center justify-center gap-2">
-              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-              </svg>
+              <Loader2 className="h-4 w-4 animate-spin" />
               Vérification...
             </span>
           ) : isSuccess ? (
             <span className="flex items-center justify-center gap-2">
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+              <Check className="h-4 w-4" strokeWidth={2.5} />
               Compte vérifié
             </span>
           ) : (

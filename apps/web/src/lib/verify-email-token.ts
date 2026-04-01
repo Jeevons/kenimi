@@ -1,7 +1,14 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 
-const SECRET = process.env.BETTER_AUTH_SECRET ?? 'dev-secret-change-me'
 const EXPIRY_MS = 15 * 60 * 1000 // 15 minutes
+
+function getSecret(): string | undefined {
+  return process.env.BETTER_AUTH_SECRET
+}
+
+function signPayload(payload: string, secret: string): string {
+  return createHmac('sha256', secret).update(payload).digest('base64url')
+}
 
 function toBase64url(str: string): string {
   return Buffer.from(str).toString('base64url')
@@ -11,26 +18,30 @@ function fromBase64url(str: string): string {
   return Buffer.from(str, 'base64url').toString('utf8')
 }
 
-function sign(payload: string): string {
-  return createHmac('sha256', SECRET).update(payload).digest('base64url')
-}
-
 export function generateVerifyEmailToken(email: string): string {
+  const secret = getSecret()
+  if (!secret) throw new Error('BETTER_AUTH_SECRET environment variable is required')
   const payload = toBase64url(JSON.stringify({ email, exp: Date.now() + EXPIRY_MS }))
-  const sig = sign(payload)
+  const sig = signPayload(payload, secret)
   return `${payload}.${sig}`
 }
 
+/**
+ * Vérifie un token cookie. Sans secret (ex. `next build`), renvoie `null` au lieu de lever :
+ * la page /verify-email peut être évaluée avec un cookie factice ou sans env.
+ */
 export function verifyVerifyEmailToken(token: string): string | null {
+  const secret = getSecret()
+  if (!secret) return null
+
   const dotIndex = token.lastIndexOf('.')
   if (dotIndex === -1) return null
 
   const payload = token.slice(0, dotIndex)
   const sig = token.slice(dotIndex + 1)
 
-  const expected = sign(payload)
+  const expected = signPayload(payload, secret)
 
-  // Comparaison en temps constant pour éviter les timing attacks
   try {
     const sigBuf = Buffer.from(sig, 'base64url')
     const expectedBuf = Buffer.from(expected, 'base64url')

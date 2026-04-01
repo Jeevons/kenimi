@@ -1,32 +1,15 @@
-import { headers, cookies } from 'next/headers'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { AuthSplitTemplate } from '@/components/templates/AuthSplitTemplate'
-import { AuthSidePanel } from '@/components/organisms/AuthSidePanel'
-import { OtpVerificationForm } from '@/components/organisms/OtpVerificationForm'
-import { BrandLogo } from '@/components/molecules/BrandLogo'
+import { AuthSplitTemplate } from '@/components/templates/auth/AuthSplitTemplate'
+import { AuthSidePanel } from '@/components/organisms/auth/AuthSidePanel'
+import { OtpVerificationForm } from '@/components/organisms/auth/OtpVerificationForm'
+import { BrandLogo } from '@/components/molecules/header/BrandLogo'
 import { Suspense } from 'react'
 import { verifyVerifyEmailToken } from '@/lib/verify-email-token'
-
-async function getSession() {
-  const reqHeaders = await headers()
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-    const res = await fetch(`${apiUrl}/api/v1/auth/me`, {
-      headers: {
-        cookie: reqHeaders.get('cookie') ?? '',
-      },
-      cache: 'no-store',
-    })
-    
-    if (!res.ok) return null
-    return await res.json()
-  } catch {
-    return null
-  }
-}
+import { getServerSession } from '@/lib/server-session'
 
 export default async function VerifyEmailPage() {
-  const session = await getSession()
+  const session = await getServerSession()
   const cookieStore = await cookies()
   
   // Si déjà vérifié -> dashboard

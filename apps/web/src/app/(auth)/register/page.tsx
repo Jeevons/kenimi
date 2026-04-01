@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { AuthSplitTemplate } from '@/components/templates/AuthSplitTemplate'
-import { AuthSidePanel } from '@/components/organisms/AuthSidePanel'
-import { RegisterForm } from '@/components/organisms/RegisterForm'
-import { OtpVerificationForm } from '@/components/organisms/OtpVerificationForm'
-import { BrandLogo } from '@/components/molecules/BrandLogo'
+import { AuthSplitTemplate } from '@/components/templates/auth/AuthSplitTemplate'
+import { AuthSidePanel } from '@/components/organisms/auth/AuthSidePanel'
+import { RegisterForm } from '@/components/organisms/auth/RegisterForm'
+import { OtpVerificationForm } from '@/components/organisms/auth/OtpVerificationForm'
+import { BrandLogo } from '@/components/molecules/header/BrandLogo'
 
 type View = 'form' | 'otp'
 

@@ -17,7 +17,7 @@ export const glassFormPanel =
 
 // ── Form inputs ────────────────────────────────────────────────
 export const inputBase =
-  'w-full bg-white/60 border border-gray-200/50 rounded-xl px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400/70 transition-all focus:border-[#007AFF]/50 focus:outline-none focus:ring-0 disabled:opacity-50 disabled:bg-gray-50'
+  'w-full min-w-0 max-w-full bg-white/60 border border-gray-200/50 rounded-xl px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400/70 transition-all focus:border-[#007AFF]/50 focus:outline-none focus:ring-0 disabled:opacity-50 disabled:bg-gray-50 sm:px-4'
 
 // ── Design tokens object ───────────────────────────────────────
 export const designTokens = {

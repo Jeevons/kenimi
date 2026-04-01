@@ -25,6 +25,12 @@ COPY turbo.json ./
 COPY tsconfig.json ./
 
 WORKDIR /app/apps/web
+
+# Dummy secrets so Next.js can evaluate server modules during build
+# (real values are injected at runtime via the runner stage)
+ARG BETTER_AUTH_SECRET=build-placeholder
+ENV BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET
+
 RUN bun run build
 
 # ─── Stage 3: runner ─────────────────────────────────────────────────────────

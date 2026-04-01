@@ -88,8 +88,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200/60 bg-white p-6 shadow-sm">
-      <h2 className="mb-1 text-lg font-semibold text-gray-900">Modifier le mot de passe</h2>
+    <>
       <p className="mb-6 text-sm text-[#64748B]">
         Votre nouveau mot de passe doit contenir au moins 8 caractères.
       </p>
@@ -155,6 +154,6 @@ export function ChangePasswordForm() {
           </button>
         </div>
       </form>
-    </div>
+    </>
   )
 }
