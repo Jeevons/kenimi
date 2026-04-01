@@ -1,32 +1,18 @@
-import { headers } from 'next/headers'
 import { User, Mail, KeyRound, SlidersHorizontal, AlertTriangle } from 'lucide-react'
-import { ProfileForm } from '@/components/organisms/ProfileForm'
-import { ChangeEmailForm } from '@/components/organisms/ChangeEmailForm'
-import { ChangePasswordForm } from '@/components/organisms/ChangePasswordForm'
-import { UserPreferencesForm } from '@/components/organisms/UserPreferencesForm'
-import { SectionCard } from '@/components/ui/SectionCard'
-import { UserAvatar } from '@/components/atoms/UserAvatar'
-import { DeleteAccountSection } from '@/components/organisms/DeleteAccountSection'
-import { SettingsNav } from '@/components/organisms/SettingsNav'
-
-async function getMeData() {
-  const reqHeaders = await headers()
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-    const res = await fetch(`${apiUrl}/api/v1/auth/me`, {
-      headers: { cookie: reqHeaders.get('cookie') ?? '' },
-      cache: 'no-store',
-    })
-    if (!res.ok) return null
-    return await res.json()
-  } catch {
-    return null
-  }
-}
+import { ProfileForm } from '@/components/organisms/settings/ProfileForm'
+import { ChangeEmailForm } from '@/components/organisms/settings/ChangeEmailForm'
+import { ChangePasswordForm } from '@/components/organisms/settings/ChangePasswordForm'
+import { UserPreferencesForm } from '@/components/organisms/settings/UserPreferencesForm'
+import { DeleteAccountSection } from '@/components/organisms/settings/DeleteAccountSection'
+import { SettingsNavAside } from '@/components/organisms/settings/SettingsNavAside'
+import { getServerSession } from '@/lib/server-session'
+import { SettingsHeader } from '@/components/molecules/SettingsHeader'
+import { SettingsPageLayout } from '@/components/organisms/SettingsPageLayout'
+import { SettingsSections } from '@/components/organisms/SettingsSections'
 
 export default async function ProfileSettingsPage() {
-  const data = await getMeData()
-  const user = data?.user ?? null
+  const session = await getServerSession()
+  const user = session?.user ?? null
 
   if (!user) {
     return (
@@ -41,103 +27,63 @@ export default async function ProfileSettingsPage() {
   }
 
   return (
-    <div className="flex h-full w-full bg-[#F9FAFB] overflow-hidden">
-
-      {/* ── Settings sub-sidebar ── */}
-      <aside className="w-[340px] bg-white border-r border-gray-200 flex flex-col p-8 flex-shrink-0">
-        <div className="space-y-6">
-          <header>
-            <h1 className="text-xl font-bold text-gray-900 tracking-tight">Paramètres du compte</h1>
-            <p className="mt-2 text-sm text-[#64748B]">
-              Gérez vos informations personnelles, et vos préférences.
-            </p>
-          </header>
-
-          <div className="space-y-4">
-            <UserAvatar firstName={user.firstName} lastName={user.lastName} />
-            <div>
-              <h2 className="text-lg font-bold text-gray-900 leading-tight break-all">
-                {user.email}
-              </h2>
-              <p className="text-xs text-[#64748B] mt-1 font-medium">
-                Utilisateur depuis {new Date().getFullYear()}
-              </p>
+    <main className="h-full min-w-0 w-full overflow-y-auto overflow-x-clip bg-[#F9FAFB] scroll-smooth">
+      <div className="mx-auto flex min-h-full min-w-0 w-full max-w-6xl flex-col px-3 py-7 sm:px-6 sm:py-10 lg:px-10">
+        <SettingsPageLayout
+          nav={
+            <div className="space-y-4">
+              <SettingsHeader user={user} />
+              <SettingsNavAside />
             </div>
-          </div>
-
-          <div className="flex items-center p-1.5 bg-gray-50 rounded-xl border border-gray-100">
-            <span className="text-[10px] font-mono text-gray-400 px-2 uppercase truncate">
-              RPPS: {user.rppsNumber || 'Non renseigné'}
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-10">
-          <SettingsNav />
-        </div>
-      </aside>
-
-      {/* ── Main scrollable content ── */}
-      <main className="flex-1 overflow-y-auto scroll-smooth p-8 md:p-12 lg:p-16">
-        <div className="max-w-3xl mx-auto space-y-10">
-
-          <div id="section-profil">
-            <SectionCard
-              iconColorClass="bg-violet-50 text-violet-600"
-              title="Informations personnelles"
-              icon={<User className="w-5 h-5" />}
-            >
-              <ProfileForm
-                initialFirstName={user.firstName ?? ''}
-                initialLastName={user.lastName ?? ''}
-                initialRppsNumber={user.rppsNumber ?? ''}
-              />
-            </SectionCard>
-          </div>
-
-          <div id="section-email">
-            <SectionCard
-              iconColorClass="bg-blue-50 text-blue-600"
-              title="Adresse e-mail"
-              icon={<Mail className="w-5 h-5" />}
-            >
-              <ChangeEmailForm currentEmail={user.email ?? ''} />
-            </SectionCard>
-          </div>
-
-          <div id="section-password">
-            <SectionCard
-              iconColorClass="bg-green-50 text-green-600"
-              title="Mot de passe"
-              icon={<KeyRound className="w-5 h-5" />}
-            >
-              <ChangePasswordForm />
-            </SectionCard>
-          </div>
-
-          <div id="section-preferences">
-            <SectionCard
-              iconColorClass="bg-amber-50 text-amber-600"
-              title="Préférences de l'application"
-              icon={<SlidersHorizontal className="w-5 h-5" />}
-            >
-              <UserPreferencesForm initialPreferences={user.preferences ?? {}} />
-            </SectionCard>
-          </div>
-
-          <div id="section-danger">
-            <SectionCard
-              iconColorClass="bg-red-50 text-red-600"
-              title="Zone de danger"
-              icon={<AlertTriangle className="w-5 h-5" />}
-            >
-              <DeleteAccountSection />
-            </SectionCard>
-          </div>
-
-          <div className="h-20" />
-        </div>
-      </main>
-    </div>
+          }
+        >
+          <SettingsSections
+            sections={[
+              {
+                id: 'section-profil',
+                title: 'Informations personnelles',
+                iconColorClass: 'bg-violet-50 text-violet-600',
+                icon: <User className="h-5 w-5" />,
+                content: (
+                  <ProfileForm
+                    initialFirstName={user.firstName ?? ''}
+                    initialLastName={user.lastName ?? ''}
+                    initialRppsNumber={user.rppsNumber ?? ''}
+                  />
+                ),
+              },
+              {
+                id: 'section-email',
+                title: 'Adresse e-mail',
+                iconColorClass: 'bg-blue-50 text-blue-600',
+                icon: <Mail className="h-5 w-5" />,
+                content: <ChangeEmailForm currentEmail={user.email ?? ''} />,
+              },
+              {
+                id: 'section-password',
+                title: 'Mot de passe',
+                iconColorClass: 'bg-green-50 text-green-600',
+                icon: <KeyRound className="h-5 w-5" />,
+                content: <ChangePasswordForm />,
+              },
+              {
+                id: 'section-preferences',
+                title: "Préférences de l'application",
+                iconColorClass: 'bg-amber-50 text-amber-600',
+                icon: <SlidersHorizontal className="h-5 w-5" />,
+                content: <UserPreferencesForm initialPreferences={user.preferences ?? {}} />,
+              },
+              {
+                id: 'section-danger',
+                title: 'Zone de danger',
+                iconColorClass: 'bg-red-50 text-red-600',
+                icon: <AlertTriangle className="h-5 w-5" />,
+                content: <DeleteAccountSection />,
+              },
+            ]}
+          />
+        </SettingsPageLayout>
+      </div>
+    </main>
   )
 }

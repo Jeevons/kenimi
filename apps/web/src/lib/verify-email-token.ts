@@ -1,6 +1,10 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 
-const SECRET = process.env.BETTER_AUTH_SECRET ?? 'dev-secret-change-me'
+const SECRET: string = (() => {
+  const v = process.env.BETTER_AUTH_SECRET
+  if (!v) throw new Error('BETTER_AUTH_SECRET environment variable is required')
+  return v
+})()
 const EXPIRY_MS = 15 * 60 * 1000 // 15 minutes
 
 function toBase64url(str: string): string {

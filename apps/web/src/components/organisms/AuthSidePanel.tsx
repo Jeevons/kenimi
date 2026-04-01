@@ -64,7 +64,7 @@ export function AuthSidePanel() {
           Agenda, dossiers patients, facturation — tout au même endroit.
         </p>
 
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col flex-wrap items-start justify-between gap-6">
           <div className="flex gap-3">
             <div className="flex max-w-[190px] items-start gap-3 rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-md">
               <span className="mt-0.5 text-base">🇫🇷</span>

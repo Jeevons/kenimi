@@ -1,17 +1,9 @@
-import { describe, it, expect, mock, beforeEach } from 'bun:test'
+import { describe, it, expect, mock } from 'bun:test'
 import { middleware } from './middleware'
 import { NextRequest } from 'next/server'
 
-// Mock de la fonction fetch globale
-const originalFetch = global.fetch
-
 describe('Middleware', () => {
-  beforeEach(() => {
-    // Restaurer le mock avant chaque test
-    global.fetch = originalFetch
-  })
-
-  it('should redirect to /login with callbackUrl if no session and on protected route', async () => {
+  it('should redirect to /login with callbackUrl if no session cookie on protected route', async () => {
     const req = {
       nextUrl: { pathname: '/dashboard', search: '?tab=settings' },
       url: 'http://localhost:3000/dashboard?tab=settings',
@@ -20,7 +12,7 @@ describe('Middleware', () => {
       },
     } as unknown as NextRequest
 
-    const response = await middleware(req)
+    const response = middleware(req)
 
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toContain('/login?callbackUrl=%2Fdashboard%3Ftab%3Dsettings')
@@ -35,82 +27,52 @@ describe('Middleware', () => {
       },
     } as unknown as NextRequest
 
-    const response = await middleware(req)
+    const response = middleware(req)
 
-    // No redirect => NextResponse.next() returns a generic response object without location
     expect(response.headers.get('location')).toBeNull()
   })
 
-  it('should redirect to /register if session exists but emailVerified is false', async () => {
+  it('should allow access if session cookie exists on protected route', async () => {
     const req = {
       nextUrl: { pathname: '/dashboard', search: '' },
       url: 'http://localhost:3000/dashboard',
       cookies: {
         get: mock((name: string) => name === 'better-auth.session_token' ? { value: 'token123' } : undefined),
       },
-      headers: {
-        get: mock(() => 'better-auth.session_token=token123'),
-      },
     } as unknown as NextRequest
 
-    global.fetch = mock(() =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({ user: { emailVerified: false } }),
-      })
-    ) as unknown as typeof fetch
+    const response = middleware(req)
 
-    const response = await middleware(req)
-
-    expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toBe('http://localhost:3000/verify-email')
+    expect(response.headers.get('location')).toBeNull()
   })
 
-  it('should not redirect if session exists and emailVerified is true', async () => {
-    const req = {
-      nextUrl: { pathname: '/dashboard', search: '' },
-      url: 'http://localhost:3000/dashboard',
-      cookies: {
-        get: mock((name: string) => name === 'better-auth.session_token' ? { value: 'token123' } : undefined),
-      },
-      headers: {
-        get: mock(() => 'better-auth.session_token=token123'),
-      },
-    } as unknown as NextRequest
+  it('should not redirect on public auth paths (/register, /verify-email, /forgot-password)', async () => {
+    const publicPaths = ['/register', '/verify-email', '/forgot-password', '/reset-password']
 
-    global.fetch = mock(() =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({ user: { emailVerified: true } }),
-      })
-    ) as unknown as typeof fetch
+    for (const path of publicPaths) {
+      const req = {
+        nextUrl: { pathname: path, search: '' },
+        url: `http://localhost:3000${path}`,
+        cookies: {
+          get: mock(() => undefined),
+        },
+      } as unknown as NextRequest
 
-    const response = await middleware(req)
-
-    expect(response.headers.get('location')).toBeNull() // NextResponse.next()
+      const response = middleware(req)
+      expect(response.headers.get('location')).toBeNull()
+    }
   })
 
-  it('should redirect to /login if API fetch fails (invalid session)', async () => {
+  it('should not redirect on /api/ paths', async () => {
     const req = {
-      nextUrl: { pathname: '/dashboard', search: '' },
-      url: 'http://localhost:3000/dashboard',
+      nextUrl: { pathname: '/api/health', search: '' },
+      url: 'http://localhost:3000/api/health',
       cookies: {
-        get: mock((name: string) => name === 'better-auth.session_token' ? { value: 'token123' } : undefined),
-      },
-      headers: {
-        get: mock(() => 'better-auth.session_token=token123'),
+        get: mock(() => undefined),
       },
     } as unknown as NextRequest
 
-    global.fetch = mock(() =>
-      Promise.resolve({
-        ok: false,
-      })
-    ) as unknown as typeof fetch
-
-    const response = await middleware(req)
-
-    expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toContain('/login?callbackUrl=%2Fdashboard')
+    const response = middleware(req)
+    expect(response.headers.get('location')).toBeNull()
   })
 })

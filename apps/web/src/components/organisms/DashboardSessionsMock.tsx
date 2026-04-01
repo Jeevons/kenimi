@@ -55,7 +55,7 @@ export function DashboardSessionsMock() {
 
         if (isExpanded) {
           return (
-            <div key={session.id} className="bg-white rounded-[1.75rem] p-5 shadow-sm">
+            <div key={session.id} className="bg-white border border-gray-100 rounded-[1.75rem] p-5 shadow-sm">
               <div className="flex gap-4">
                 {/* Icon */}
                 <div className={`w-12 h-12 ${session.color} rounded-2xl flex items-center justify-center flex-shrink-0`}>
@@ -113,7 +113,7 @@ export function DashboardSessionsMock() {
         return (
           <div
             key={session.id}
-            className="bg-white/60 rounded-[1.75rem] p-4 flex items-center justify-between cursor-pointer hover:bg-white/80 transition-colors"
+            className="bg-white border border-gray-100 rounded-[1.75rem] p-4 flex items-center justify-between cursor-pointer hover:bg-white/80 transition-colors"
             onClick={() => setExpandedId(session.id)}
           >
             <div className="flex items-center gap-4">

@@ -1,37 +1,20 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { AuthSplitTemplate } from '@/components/templates/AuthSplitTemplate'
-import { AuthSidePanel } from '@/components/organisms/AuthSidePanel'
-import { LoginForm } from '@/components/organisms/LoginForm'
-import { BrandLogo } from '@/components/molecules/BrandLogo'
-
-async function getSession() {
-  const reqHeaders = await headers()
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-    const res = await fetch(`${apiUrl}/api/v1/auth/me`, {
-      headers: {
-        cookie: reqHeaders.get('cookie') ?? '',
-      },
-      cache: 'no-store',
-    })
-
-    if (!res.ok) return null
-    return await res.json()
-  } catch {
-    return null
-  }
-}
+import { AuthSplitTemplate } from '@/components/templates/auth/AuthSplitTemplate'
+import { AuthSidePanel } from '@/components/organisms/auth/AuthSidePanel'
+import { LoginForm } from '@/components/organisms/auth/LoginForm'
+import { BrandLogo } from '@/components/molecules/header/BrandLogo'
+import { getServerSession } from '@/lib/server-session'
 
 interface LoginPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const session = await getSession()
+  const session = await getServerSession()
   const params = await searchParams
-  const callbackUrl = typeof params.callbackUrl === 'string' ? params.callbackUrl : '/dashboard'
+  const rawCallback = typeof params.callbackUrl === 'string' ? params.callbackUrl : '/dashboard'
+  const callbackUrl = rawCallback.startsWith('/') && !rawCallback.startsWith('//') ? rawCallback : '/dashboard'
   const passwordReset = params.passwordReset === 'true'
 
   if (session?.user?.emailVerified) {

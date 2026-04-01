@@ -86,7 +86,7 @@ export function Select<T extends string | number>({
         type="button"
         disabled={disabled}
         className={[
-          'flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors',
+          'flex w-full min-w-0 max-w-full items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors',
           'focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20',
           'disabled:opacity-60 disabled:cursor-not-allowed',
           isOpen ? 'border-[#007AFF] ring-2 ring-[#007AFF]/20' : '',
@@ -95,7 +95,7 @@ export function Select<T extends string | number>({
           .join(' ')}
         {...getReferenceProps()}
       >
-        <span>{selectedLabel}</span>
+        <span className="min-w-0 truncate text-left">{selectedLabel}</span>
         <ChevronDown
           className={`h-4 w-4 flex-shrink-0 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
@@ -106,7 +106,7 @@ export function Select<T extends string | number>({
           <div
             ref={refs.setFloating}
             style={floatingStyles}
-            className="z-50 overflow-hidden rounded-xl border border-white/30 bg-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-lg"
+            className="z-50 overflow-hidden rounded-xl border border-white/30 bg-white/70 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-lg"
             {...getFloatingProps()}
           >
             <div className="p-1.5">
