@@ -1,11 +1,12 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 
-const SECRET: string = (() => {
+const EXPIRY_MS = 15 * 60 * 1000 // 15 minutes
+
+function getSecret(): string {
   const v = process.env.BETTER_AUTH_SECRET
   if (!v) throw new Error('BETTER_AUTH_SECRET environment variable is required')
   return v
-})()
-const EXPIRY_MS = 15 * 60 * 1000 // 15 minutes
+}
 
 function toBase64url(str: string): string {
   return Buffer.from(str).toString('base64url')
@@ -16,7 +17,7 @@ function fromBase64url(str: string): string {
 }
 
 function sign(payload: string): string {
-  return createHmac('sha256', SECRET).update(payload).digest('base64url')
+  return createHmac('sha256', getSecret()).update(payload).digest('base64url')
 }
 
 export function generateVerifyEmailToken(email: string): string {
