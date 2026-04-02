@@ -2,59 +2,51 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common'
-import { DatabaseService } from '../database/database.service'
-import { patients, users } from '@kenimi/shared'
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  ilike,
-  isNull,
-  or,
-  sql,
-} from 'drizzle-orm'
-import { CreatePatientDto } from './dto/create-patient.dto'
+} from "@nestjs/common";
+import { DatabaseService } from "../database/database.service";
+import { patients, users } from "@kenimi/shared";
+import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { CreatePatientDto } from "./dto/create-patient.dto";
 import {
   ListPatientsQueryDto,
   resolveListLimit,
-} from './dto/list-patients-query.dto'
+} from "./dto/list-patients-query.dto";
 
 export interface PatientListItem {
-  id: string
-  firstName: string
-  lastName: string
-  dateOfBirth: string | null
-  pathology: string | null
-  isArchived: boolean
-  assignedToUserId: string | null
-  lastSessionDate: string | null
-  lastSessionExercise: string | null
-  totalSessions: number
+  id: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string | null;
+  pathology: string | null;
+  isArchived: boolean;
+  assignedToUserId: string | null;
+  lastSessionDate: string | null;
+  lastSessionExercise: string | null;
+  totalSessions: number;
 }
 
 export interface PatientDetail extends PatientListItem {
-  email: string | null
-  phone: string | null
-  notes: string | null
-  gender:
-    | 'male'
-    | 'female'
-    | 'other'
-    | 'not_specified'
-    | null
-  createdAt: Date
+  email: string | null;
+  phone: string | null;
+  notes: string | null;
+  gender: "male" | "female" | "other" | "not_specified" | null;
+  createdAt: Date;
 }
 
 function isUniqueViolation(err: unknown): boolean {
   return (
-    typeof err === 'object' &&
+    typeof err === "object" &&
     err !== null &&
-    'code' in err &&
-    (err as { code: string }).code === '23505'
-  )
+    "code" in err &&
+    (err as { code: string }).code === "23505"
+  );
 }
+
+/**
+ * Dans un `sql\`...\`` imbriqué, `${patients.id}` est mal rendu (ex. `WHERE … = "id"`),
+ * ce qui casse la sous-requête corrélée. On qualifie explicitement la table externe.
+ */
+const patientsIdOuterRef = sql.raw('"patients"."id"');
 
 @Injectable()
 export class PatientsService {
@@ -62,7 +54,7 @@ export class PatientsService {
 
   private async resolveAppUserId(
     betterAuthUserId: string,
-    tenantId: string
+    tenantId: string,
   ): Promise<string> {
     const [row] = await this.db.db
       .select({ id: users.id })
@@ -70,52 +62,54 @@ export class PatientsService {
       .where(
         and(
           eq(users.betterAuthUserId, betterAuthUserId),
-          eq(users.tenantId, tenantId)
-        )
+          eq(users.tenantId, tenantId),
+        ),
       )
-      .limit(1)
-    if (!row) throw new NotFoundException('USER_NOT_FOUND')
-    return row.id
+      .limit(1);
+    if (!row) throw new NotFoundException("USER_NOT_FOUND");
+    return row.id;
   }
 
   async create(
     tenantId: string,
     betterAuthUserId: string,
-    dto: CreatePatientDto
+    dto: CreatePatientDto,
   ) {
     const createdByUserId = await this.resolveAppUserId(
       betterAuthUserId,
-      tenantId
-    )
+      tenantId,
+    );
 
     const insertValues: typeof patients.$inferInsert = {
       tenantId,
       createdByUserId,
       firstName: dto.firstName.trim(),
       lastName: dto.lastName.trim(),
-    }
+    };
 
-    if (dto.dateOfBirth !== undefined) insertValues.dateOfBirth = dto.dateOfBirth
-    if (dto.gender !== undefined) insertValues.gender = dto.gender
-    if (dto.email !== undefined) insertValues.email = dto.email.toLowerCase().trim()
-    if (dto.phone !== undefined) insertValues.phone = dto.phone.trim()
-    if (dto.pathology !== undefined) insertValues.pathology = dto.pathology
-    if (dto.notes !== undefined) insertValues.notes = dto.notes
+    if (dto.dateOfBirth !== undefined)
+      insertValues.dateOfBirth = dto.dateOfBirth;
+    if (dto.gender !== undefined) insertValues.gender = dto.gender;
+    if (dto.email !== undefined)
+      insertValues.email = dto.email.toLowerCase().trim();
+    if (dto.phone !== undefined) insertValues.phone = dto.phone.trim();
+    if (dto.pathology !== undefined) insertValues.pathology = dto.pathology;
+    if (dto.notes !== undefined) insertValues.notes = dto.notes;
     if (dto.assignedToUserId !== undefined)
-      insertValues.assignedToUserId = dto.assignedToUserId
+      insertValues.assignedToUserId = dto.assignedToUserId;
 
     try {
       const [row] = await this.db.db
         .insert(patients)
         .values(insertValues)
-        .returning({ id: patients.id })
-      if (!row) throw new NotFoundException('CREATE_FAILED')
-      return row
+        .returning({ id: patients.id });
+      if (!row) throw new NotFoundException("CREATE_FAILED");
+      return row;
     } catch (e: unknown) {
       if (isUniqueViolation(e)) {
-        throw new ConflictException('PATIENT_EMAIL_DUPLICATE')
+        throw new ConflictException("PATIENT_EMAIL_DUPLICATE");
       }
-      throw e
+      throw e;
     }
   }
 
@@ -123,50 +117,50 @@ export class PatientsService {
     const conditions = [
       eq(patients.tenantId, tenantId),
       isNull(patients.deletedAt),
-    ]
+    ];
 
-    const archive = query.archive ?? 'active'
-    if (archive === 'active') conditions.push(eq(patients.isArchived, false))
-    else if (archive === 'archived') conditions.push(eq(patients.isArchived, true))
+    const archive = query.archive ?? "active";
+    if (archive === "active") conditions.push(eq(patients.isArchived, false));
+    else if (archive === "archived")
+      conditions.push(eq(patients.isArchived, true));
 
     if (query.assignedToUserId) {
-      conditions.push(eq(patients.assignedToUserId, query.assignedToUserId))
+      conditions.push(eq(patients.assignedToUserId, query.assignedToUserId));
     }
 
-    const search = query.search?.trim()
+    const search = query.search?.trim();
     if (search) {
-      const pattern = `%${search}%`
-      conditions.push(
-        or(
-          ilike(patients.firstName, pattern),
-          ilike(patients.lastName, pattern),
-          ilike(patients.pathology, pattern)
-        )!
-      )
+      const pattern = `%${search}%`;
+      const searchClause = or(
+        ilike(patients.firstName, pattern),
+        ilike(patients.lastName, pattern),
+        ilike(patients.pathology, pattern),
+      );
+      if (searchClause) conditions.push(searchClause);
     }
 
-    return and(...conditions)
+    return and(...conditions);
   }
 
   async list(tenantId: string, query: ListPatientsQueryDto) {
-    const limit = resolveListLimit(query)
-    const page = query.page ?? 1
-    const offset = (page - 1) * limit
-    const whereClause = this.buildWhere(tenantId, query)
+    const limit = resolveListLimit(query);
+    const page = query.page ?? 1;
+    const offset = (page - 1) * limit;
+    const whereClause = this.buildWhere(tenantId, query);
 
-    const sortOrder = query.sortOrder ?? 'asc'
+    const sortOrder = query.sortOrder ?? "asc";
     const orderLast =
-      sortOrder === 'asc' ? asc(patients.lastName) : desc(patients.lastName)
+      sortOrder === "asc" ? asc(patients.lastName) : desc(patients.lastName);
     const orderFirst =
-      sortOrder === 'asc' ? asc(patients.firstName) : desc(patients.firstName)
+      sortOrder === "asc" ? asc(patients.firstName) : desc(patients.firstName);
 
     const [countRow] = await this.db.db
       .select({ total: sql<number>`count(*)::int` })
       .from(patients)
-      .where(whereClause)
+      .where(whereClause);
 
-    const total = countRow?.total ?? 0
-    const totalPages = Math.max(1, Math.ceil(total / limit))
+    const total = countRow?.total ?? 0;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
 
     const rows = await this.db.db
       .select({
@@ -180,7 +174,7 @@ export class PatientsService {
         lastSessionDate: sql<string | null>`(
           SELECT ts.session_date::text
           FROM test_sessions ts
-          WHERE ts.patient_id = ${patients.id}
+          WHERE ts.patient_id = ${patientsIdOuterRef}
             AND ts.tenant_id = ${tenantId}
           ORDER BY ts.session_date DESC, ts.created_at DESC
           LIMIT 1
@@ -189,7 +183,7 @@ export class PatientsService {
           SELECT e.name
           FROM test_sessions ts
           JOIN exercises e ON e.id = ts.exercise_id
-          WHERE ts.patient_id = ${patients.id}
+          WHERE ts.patient_id = ${patientsIdOuterRef}
             AND ts.tenant_id = ${tenantId}
           ORDER BY ts.session_date DESC, ts.created_at DESC
           LIMIT 1
@@ -197,7 +191,7 @@ export class PatientsService {
         totalSessions: sql<number>`(
           SELECT count(*)::int
           FROM test_sessions ts
-          WHERE ts.patient_id = ${patients.id}
+          WHERE ts.patient_id = ${patientsIdOuterRef}
             AND ts.tenant_id = ${tenantId}
         )`,
       })
@@ -205,7 +199,7 @@ export class PatientsService {
       .where(whereClause)
       .orderBy(orderLast, orderFirst)
       .limit(limit)
-      .offset(offset)
+      .offset(offset);
 
     const data: PatientListItem[] = rows.map((r) => ({
       id: r.id,
@@ -218,7 +212,7 @@ export class PatientsService {
       lastSessionDate: r.lastSessionDate,
       lastSessionExercise: r.lastSessionExercise,
       totalSessions: r.totalSessions ?? 0,
-    }))
+    }));
 
     return {
       data,
@@ -228,7 +222,7 @@ export class PatientsService {
         total,
         totalPages,
       },
-    }
+    };
   }
 
   async findOne(tenantId: string, id: string): Promise<PatientDetail> {
@@ -249,7 +243,7 @@ export class PatientsService {
         lastSessionDate: sql<string | null>`(
           SELECT ts.session_date::text
           FROM test_sessions ts
-          WHERE ts.patient_id = ${patients.id}
+          WHERE ts.patient_id = ${patientsIdOuterRef}
             AND ts.tenant_id = ${tenantId}
           ORDER BY ts.session_date DESC, ts.created_at DESC
           LIMIT 1
@@ -258,7 +252,7 @@ export class PatientsService {
           SELECT e.name
           FROM test_sessions ts
           JOIN exercises e ON e.id = ts.exercise_id
-          WHERE ts.patient_id = ${patients.id}
+          WHERE ts.patient_id = ${patientsIdOuterRef}
             AND ts.tenant_id = ${tenantId}
           ORDER BY ts.session_date DESC, ts.created_at DESC
           LIMIT 1
@@ -266,7 +260,7 @@ export class PatientsService {
         totalSessions: sql<number>`(
           SELECT count(*)::int
           FROM test_sessions ts
-          WHERE ts.patient_id = ${patients.id}
+          WHERE ts.patient_id = ${patientsIdOuterRef}
             AND ts.tenant_id = ${tenantId}
         )`,
       })
@@ -275,12 +269,12 @@ export class PatientsService {
         and(
           eq(patients.id, id),
           eq(patients.tenantId, tenantId),
-          isNull(patients.deletedAt)
-        )
+          isNull(patients.deletedAt),
+        ),
       )
-      .limit(1)
+      .limit(1);
 
-    if (!row) throw new NotFoundException('PATIENT_NOT_FOUND')
+    if (!row) throw new NotFoundException("PATIENT_NOT_FOUND");
 
     return {
       id: row.id,
@@ -298,6 +292,6 @@ export class PatientsService {
       lastSessionDate: row.lastSessionDate,
       lastSessionExercise: row.lastSessionExercise,
       totalSessions: row.totalSessions ?? 0,
-    }
+    };
   }
 }

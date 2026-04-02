@@ -1,5 +1,6 @@
-import { Transform } from 'class-transformer'
+import { Transform } from "class-transformer";
 import {
+  IsDateString,
   IsEmail,
   IsIn,
   IsOptional,
@@ -7,53 +8,61 @@ import {
   IsUUID,
   MaxLength,
   MinLength,
-} from 'class-validator'
+} from "class-validator";
 
-const GENDERS = ['male', 'female', 'other', 'not_specified'] as const
+const GENDERS = ["male", "female", "other", "not_specified"] as const;
 
 export class CreatePatientDto {
   @IsString()
   @MinLength(1)
   @MaxLength(100)
-  firstName!: string
+  firstName!: string;
 
   @IsString()
   @MinLength(1)
   @MaxLength(100)
-  lastName!: string
+  lastName!: string;
 
   @IsOptional()
-  @IsString()
+  @IsDateString()
   @MaxLength(10)
-  dateOfBirth?: string
+  dateOfBirth?: string;
 
   @IsOptional()
   @IsIn([...GENDERS])
-  gender?: (typeof GENDERS)[number]
+  gender?: (typeof GENDERS)[number];
 
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }: { value: unknown }) =>
+    value === "" || value === null ? undefined : value,
+  )
   @IsEmail()
   @MaxLength(255)
-  email?: string
+  email?: string;
 
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }: { value: unknown }) =>
+    value === "" || value === null ? undefined : value,
+  )
   @IsString()
   @MaxLength(30)
-  phone?: string
+  phone?: string;
 
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }: { value: unknown }) =>
+    value === "" || value === null ? undefined : value,
+  )
   @IsString()
-  pathology?: string
+  pathology?: string;
 
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }: { value: unknown }) =>
+    value === "" || value === null ? undefined : value,
+  )
   @IsString()
-  notes?: string
+  notes?: string;
 
   @IsOptional()
   @IsUUID()
-  assignedToUserId?: string
+  assignedToUserId?: string;
 }
