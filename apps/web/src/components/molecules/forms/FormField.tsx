@@ -8,7 +8,11 @@ interface FormFieldProps {
 export function FormField({ htmlFor, label, error, children }: FormFieldProps) {
   return (
     <div className="min-w-0 max-w-full">
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label
+        id={`${htmlFor}-label`}
+        htmlFor={htmlFor}
+        className="mb-1.5 block text-sm font-medium text-gray-700"
+      >
         {label}
       </label>
       {children}

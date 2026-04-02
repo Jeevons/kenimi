@@ -11,9 +11,17 @@ interface ModalProps {
   title?: string
   children: ReactNode
   className?: string
+  position?: 'center' | 'bottom'
 }
 
-export function Modal({ open, onClose, title, children, className }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  className,
+  position = 'center',
+}: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
   const titleId = useRef(`modal-title-${Math.random().toString(36).slice(2)}`)
@@ -75,7 +83,12 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className={cn(
+            'fixed inset-0 z-50 flex overflow-x-hidden',
+            position === 'bottom' ? 'items-end justify-center' : 'items-center justify-center'
+          )}
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -92,12 +105,22 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
               ? { 'aria-labelledby': titleId.current }
               : { 'aria-label': 'Modal' })}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={
+              position === 'bottom'
+                ? { opacity: 0, y: 24 }
+                : { opacity: 0, scale: 0.95, y: 16 }
+            }
+            animate={position === 'bottom' ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={
+              position === 'bottom'
+                ? { opacity: 0, y: 24 }
+                : { opacity: 0, scale: 0.95, y: 16 }
+            }
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'relative z-10 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[calc(100vh-1.5rem)] sm:max-h-[80vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-white shadow-2xl border border-gray-100',
+              position === 'bottom'
+                ? 'relative z-10 mx-auto w-full min-w-0 max-w-[min(100dvw,32rem)] max-h-[min(100dvh-1rem,85vh)] overflow-y-auto overflow-x-hidden rounded-t-2xl border border-gray-100 bg-white shadow-2xl'
+                : 'relative z-10 mx-auto w-full min-w-0 max-w-[min(100dvw-1.5rem,32rem)] max-h-[min(100dvh-1.5rem,90vh)] overflow-y-auto overflow-x-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl sm:max-w-lg sm:max-h-[80vh]',
               className,
             )}
             onClick={(e) => e.stopPropagation()}
