@@ -182,7 +182,7 @@ export function DatePicker({
               month={month}
               onMonthChange={setMonth}
               disabled={disabledDays}
-              onSelect={(d) => {
+              onSelect={(d: Date | undefined) => {
                 if (!d) return;
                 onChange(dateToIsoLocal(d));
                 setOpen(false);
