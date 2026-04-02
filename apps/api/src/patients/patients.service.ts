@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { AuditService } from "../common/audit/audit.service";
 import { DatabaseService } from "../database/database.service";
 import { patients, users } from "@kenimi/shared";
 import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
@@ -11,6 +12,7 @@ import {
   ListPatientsQueryDto,
   resolveListLimit,
 } from "./dto/list-patients-query.dto";
+import { UpdatePatientDto } from "./dto/update-patient.dto";
 
 export interface PatientListItem {
   id: string;
@@ -50,7 +52,10 @@ const patientsIdOuterRef = sql.raw('"patients"."id"');
 
 @Injectable()
 export class PatientsService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly audit: AuditService,
+  ) {}
 
   private async resolveAppUserId(
     betterAuthUserId: string,
@@ -293,5 +298,102 @@ export class PatientsService {
       lastSessionExercise: row.lastSessionExercise,
       totalSessions: row.totalSessions ?? 0,
     };
+  }
+
+  async update(
+    tenantId: string,
+    id: string,
+    dto: UpdatePatientDto,
+  ): Promise<PatientDetail> {
+    const patch: Partial<typeof patients.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+
+    if (dto.firstName !== undefined) patch.firstName = dto.firstName.trim();
+    if (dto.lastName !== undefined) patch.lastName = dto.lastName.trim();
+    if (dto.dateOfBirth !== undefined) patch.dateOfBirth = dto.dateOfBirth;
+    if (dto.gender !== undefined) patch.gender = dto.gender;
+    if (dto.email !== undefined)
+      patch.email = dto.email.toLowerCase().trim();
+    if (dto.phone !== undefined) patch.phone = dto.phone.trim();
+    if (dto.pathology !== undefined) patch.pathology = dto.pathology;
+    if (dto.notes !== undefined) patch.notes = dto.notes;
+    if (dto.assignedToUserId !== undefined)
+      patch.assignedToUserId = dto.assignedToUserId;
+
+    try {
+      const result = await this.db.db
+        .update(patients)
+        .set(patch)
+        .where(
+          and(
+            eq(patients.id, id),
+            eq(patients.tenantId, tenantId),
+            isNull(patients.deletedAt),
+          ),
+        )
+        .returning({ id: patients.id });
+
+      if (result.length === 0) throw new NotFoundException("PATIENT_NOT_FOUND");
+    } catch (e: unknown) {
+      if (e instanceof NotFoundException) throw e;
+      if (isUniqueViolation(e)) {
+        throw new ConflictException("PATIENT_EMAIL_DUPLICATE");
+      }
+      throw e;
+    }
+
+    return this.findOne(tenantId, id);
+  }
+
+  async archive(
+    tenantId: string,
+    betterAuthUserId: string,
+    id: string,
+    meta: { ipAddress?: string; userAgent?: string | string[] },
+  ): Promise<PatientDetail> {
+    const appUserId = await this.resolveAppUserId(
+      betterAuthUserId,
+      tenantId,
+    );
+
+    const rawUa = meta.userAgent;
+    const userAgent =
+      typeof rawUa === "string"
+        ? rawUa
+        : Array.isArray(rawUa)
+          ? rawUa[0]
+          : undefined;
+
+    await this.db.db.transaction(async (tx) => {
+      const result = await tx
+        .update(patients)
+        .set({ isArchived: true, updatedAt: new Date() })
+        .where(
+          and(
+            eq(patients.id, id),
+            eq(patients.tenantId, tenantId),
+            isNull(patients.deletedAt),
+          ),
+        )
+        .returning({ id: patients.id });
+
+      if (result.length === 0) throw new NotFoundException("PATIENT_NOT_FOUND");
+
+      await this.audit.log(
+        {
+          tenantId,
+          userId: appUserId,
+          action: "patient.archived",
+          resourceType: "patient",
+          resourceId: id,
+          ipAddress: meta.ipAddress,
+          userAgent: userAgent ?? null,
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(tenantId, id);
   }
 }

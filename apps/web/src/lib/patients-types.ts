@@ -1,3 +1,10 @@
+export type PatientGender =
+  | 'male'
+  | 'female'
+  | 'other'
+  | 'not_specified'
+  | null
+
 export interface PatientListItem {
   id: string
   firstName: string
@@ -9,6 +16,15 @@ export interface PatientListItem {
   lastSessionDate: string | null
   lastSessionExercise: string | null
   totalSessions: number
+}
+
+/** Détail fiche patient (GET /patients/:id) — dates ISO en JSON. */
+export interface PatientDetail extends PatientListItem {
+  email: string | null
+  phone: string | null
+  notes: string | null
+  gender: PatientGender
+  createdAt: string
 }
 
 export interface PatientsListResponse {

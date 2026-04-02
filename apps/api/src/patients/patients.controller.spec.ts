@@ -20,6 +20,8 @@ describe('PatientsController', () => {
     create: ReturnType<typeof mock>
     list: ReturnType<typeof mock>
     findOne: ReturnType<typeof mock>
+    update: ReturnType<typeof mock>
+    archive: ReturnType<typeof mock>
   }
 
   beforeAll(async () => {
@@ -47,6 +49,44 @@ describe('PatientsController', () => {
           dateOfBirth: null,
           pathology: null,
           isArchived: false,
+          assignedToUserId: null,
+          email: null,
+          phone: null,
+          notes: null,
+          gender: null,
+          createdAt: new Date(),
+          lastSessionDate: null,
+          lastSessionExercise: null,
+          totalSessions: 0,
+        })
+      ),
+      update: mock(() =>
+        Promise.resolve({
+          id: 'patient-uuid-1',
+          firstName: 'Jean',
+          lastName: 'Dupont',
+          dateOfBirth: null,
+          pathology: null,
+          isArchived: false,
+          assignedToUserId: null,
+          email: null,
+          phone: null,
+          notes: null,
+          gender: null,
+          createdAt: new Date(),
+          lastSessionDate: null,
+          lastSessionExercise: null,
+          totalSessions: 0,
+        })
+      ),
+      archive: mock(() =>
+        Promise.resolve({
+          id: 'patient-uuid-1',
+          firstName: 'Jean',
+          lastName: 'Dupont',
+          dateOfBirth: null,
+          pathology: null,
+          isArchived: true,
           assignedToUserId: null,
           email: null,
           phone: null,
@@ -124,6 +164,61 @@ describe('PatientsController', () => {
         'tenant-1',
         '550e8400-e29b-41d4-a716-446655440000'
       )
+    })
+  })
+
+  describe('update', () => {
+    it('passe tenant, id et dto au service', async () => {
+      const req = { tenantId: 'tenant-1' } as unknown as Request
+      const dto = { firstName: 'Jeanne' }
+      await controller.update(
+        req,
+        '550e8400-e29b-41d4-a716-446655440000',
+        dto as never
+      )
+      expect(service.update).toHaveBeenCalledWith(
+        'tenant-1',
+        '550e8400-e29b-41d4-a716-446655440000',
+        dto
+      )
+    })
+
+    it('rejette sans tenant', async () => {
+      const req = {} as unknown as Request
+      await expect(
+        controller.update(req, '550e8400-e29b-41d4-a716-446655440000', {} as never)
+      ).rejects.toBeInstanceOf(ForbiddenException)
+    })
+  })
+
+  describe('archive', () => {
+    it('passe tenant, user, id et métadonnées requête au service', async () => {
+      const req = {
+        user: { id: 'better-auth-id' },
+        tenantId: 'tenant-1',
+        ip: '127.0.0.1',
+        headers: { 'user-agent': 'jest' },
+      } as unknown as Request
+      const id = '550e8400-e29b-41d4-a716-446655440000'
+      await controller.archive(req, id)
+      expect(service.archive).toHaveBeenCalledWith('tenant-1', 'better-auth-id', id, {
+        ipAddress: '127.0.0.1',
+        userAgent: 'jest',
+      })
+    })
+
+    it('rejette sans session utilisateur', async () => {
+      const req = { tenantId: 't1' } as unknown as Request
+      await expect(
+        controller.archive(req, '550e8400-e29b-41d4-a716-446655440000')
+      ).rejects.toBeInstanceOf(UnauthorizedException)
+    })
+
+    it('rejette sans tenant', async () => {
+      const req = { user: { id: 'u1' } } as unknown as Request
+      await expect(
+        controller.archive(req, '550e8400-e29b-41d4-a716-446655440000')
+      ).rejects.toBeInstanceOf(ForbiddenException)
     })
   })
 })
