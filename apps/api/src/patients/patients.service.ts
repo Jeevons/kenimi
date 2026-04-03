@@ -5,7 +5,13 @@ import {
 } from "@nestjs/common";
 import { AuditService } from "../common/audit/audit.service";
 import { DatabaseService } from "../database/database.service";
-import { patients, users } from "@kenimi/shared";
+import {
+  calculationResults,
+  exercises,
+  patients,
+  testSessions,
+  users,
+} from "@kenimi/shared";
 import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { CreatePatientDto } from "./dto/create-patient.dto";
 import {
@@ -33,6 +39,23 @@ export interface PatientDetail extends PatientListItem {
   notes: string | null;
   gender: "male" | "female" | "other" | "not_specified" | null;
   createdAt: Date;
+}
+
+export interface ExerciseSessionRow {
+  sessionId: string;
+  sessionDate: string;
+  mode: "single" | "multiple";
+  oneRM: string;
+  oneRMRounded: string;
+  variationKg: number | null;
+  variationPct: number | null;
+}
+
+export interface ExerciseHistoryGroup {
+  exerciseId: string;
+  exerciseName: string;
+  sessionCount: number;
+  sessions: ExerciseSessionRow[];
 }
 
 function isUniqueViolation(err: unknown): boolean {
@@ -362,6 +385,98 @@ export class PatientsService {
     }
 
     return this.findOne(tenantId, id);
+  }
+
+  async getExercisesHistory(
+    tenantId: string,
+    patientId: string,
+  ): Promise<ExerciseHistoryGroup[]> {
+    await this.findOne(tenantId, patientId);
+
+    const rows = await this.db.db
+      .select({
+        sessionId: testSessions.id,
+        exerciseId: testSessions.exerciseId,
+        exerciseName: exercises.name,
+        sessionDate: testSessions.sessionDate,
+        mode: testSessions.mode,
+        oneRM: calculationResults.oneRM,
+        oneRMRounded: calculationResults.oneRMRounded,
+        createdAt: testSessions.createdAt,
+      })
+      .from(testSessions)
+      .innerJoin(exercises, eq(testSessions.exerciseId, exercises.id))
+      .innerJoin(
+        calculationResults,
+        eq(calculationResults.testSessionId, testSessions.id),
+      )
+      .where(
+        and(
+          eq(testSessions.patientId, patientId),
+          eq(testSessions.tenantId, tenantId),
+          eq(testSessions.status, "completed"),
+        ),
+      )
+      .orderBy(
+        testSessions.exerciseId,
+        asc(testSessions.sessionDate),
+        asc(testSessions.createdAt),
+      );
+
+    const exerciseMap = new Map<
+      string,
+      { name: string; rows: typeof rows }
+    >();
+    for (const row of rows) {
+      if (!exerciseMap.has(row.exerciseId)) {
+        exerciseMap.set(row.exerciseId, { name: row.exerciseName, rows: [] });
+      }
+      exerciseMap.get(row.exerciseId)!.rows.push(row);
+    }
+
+    const result: ExerciseHistoryGroup[] = [];
+    for (const [exerciseId, group] of exerciseMap) {
+      const sessionRows: ExerciseSessionRow[] = group.rows.map((row, index) => {
+        let variationKg: number | null = null;
+        let variationPct: number | null = null;
+        if (index > 0) {
+          const currentOneRM = parseFloat(row.oneRM);
+          const prevOneRM = parseFloat(group.rows[index - 1]!.oneRM);
+          variationKg = Math.round((currentOneRM - prevOneRM) * 100) / 100;
+          variationPct =
+            prevOneRM !== 0
+              ? Math.round(((variationKg / prevOneRM) * 100) * 10) / 10
+              : null;
+        }
+        return {
+          sessionId: row.sessionId,
+          sessionDate:
+            typeof row.sessionDate === "string"
+              ? row.sessionDate
+              : String(row.sessionDate),
+          mode: row.mode,
+          oneRM: row.oneRM,
+          oneRMRounded: row.oneRMRounded,
+          variationKg,
+          variationPct,
+        };
+      });
+
+      result.push({
+        exerciseId,
+        exerciseName: group.name,
+        sessionCount: sessionRows.length,
+        sessions: sessionRows.reverse(),
+      });
+    }
+
+    result.sort((a, b) => {
+      const aDate = a.sessions[0]?.sessionDate ?? "";
+      const bDate = b.sessions[0]?.sessionDate ?? "";
+      return bDate.localeCompare(aDate);
+    });
+
+    return result;
   }
 
   async archive(

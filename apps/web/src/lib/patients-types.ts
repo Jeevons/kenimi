@@ -36,3 +36,20 @@ export interface PatientsListResponse {
     totalPages: number
   }
 }
+
+export interface ExerciseSessionRow {
+  sessionId: string
+  sessionDate: string
+  mode: 'single' | 'multiple'
+  oneRM: string
+  oneRMRounded: string
+  variationKg: number | null
+  variationPct: number | null
+}
+
+export interface ExerciseHistoryGroup {
+  exerciseId: string
+  exerciseName: string
+  sessionCount: number
+  sessions: ExerciseSessionRow[]
+}
