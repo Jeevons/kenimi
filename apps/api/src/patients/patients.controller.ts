@@ -70,6 +70,15 @@ export class PatientsController {
     );
   }
 
+  @Get(":id/exercises-history")
+  async getExercisesHistory(
+    @Req() request: Request,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    if (!request.tenantId) throw new ForbiddenException("TENANT_NOT_BOUND");
+    return this.patientsService.getExercisesHistory(request.tenantId, id);
+  }
+
   @Get(":id")
   async getOne(
     @Req() request: Request,

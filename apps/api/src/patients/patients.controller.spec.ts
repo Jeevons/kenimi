@@ -10,6 +10,7 @@ describe("PatientsController", () => {
     create: ReturnType<typeof mock>;
     list: ReturnType<typeof mock>;
     findOne: ReturnType<typeof mock>;
+    getExercisesHistory: ReturnType<typeof mock>;
     update: ReturnType<typeof mock>;
     archive: ReturnType<typeof mock>;
   };
@@ -50,6 +51,7 @@ describe("PatientsController", () => {
           totalSessions: 0,
         }),
       ),
+      getExercisesHistory: mock(() => Promise.resolve([])),
       update: mock(() =>
         Promise.resolve({
           id: "patient-uuid-1",
@@ -160,6 +162,25 @@ describe("PatientsController", () => {
         "tenant-1",
         "550e8400-e29b-41d4-a716-446655440000",
       );
+    });
+  });
+
+  describe("getExercisesHistory", () => {
+    it("passe tenant et id au service", async () => {
+      const req = { tenantId: "tenant-1" } as unknown as Request;
+      const id = "550e8400-e29b-41d4-a716-446655440000";
+      await controller.getExercisesHistory(req, id);
+      expect(service.getExercisesHistory).toHaveBeenCalledWith("tenant-1", id);
+    });
+
+    it("rejette sans tenant", async () => {
+      const req = {} as unknown as Request;
+      await expect(
+        controller.getExercisesHistory(
+          req,
+          "550e8400-e29b-41d4-a716-446655440000",
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
     });
   });
 

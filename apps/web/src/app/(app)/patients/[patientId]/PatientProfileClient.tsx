@@ -3,20 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Activity, CalendarDays, LineChart, Play } from "lucide-react";
+import { CalendarDays, LineChart } from "lucide-react";
 import { ArchivePatientButton } from "./ArchivePatientButton";
 import { EditPatientDialog } from "./EditPatientDialog";
+import { ExerciseHistorySection } from "./ExerciseHistorySection";
 import { PatientInfoCard } from "@/components/organisms/PatientInfoCard";
 import { PatientProfileHeader } from "@/components/organisms/PatientProfileHeader";
-import { Button } from "@/components/ui/button";
 import { fadeIn, slideUp } from "@/lib/animations";
 import { appCardSurface } from "@/lib/design-tokens";
-import type { PatientDetail } from "@/lib/patients-types";
+import type {
+  ExerciseHistoryGroup,
+  PatientDetail,
+} from "@/lib/patients-types";
 import { cn } from "@/lib/utils";
 
 export interface PatientProfileClientProps {
   patient: PatientDetail;
   currentUserId: string;
+  exercisesHistory: ExerciseHistoryGroup[];
 }
 
 function formatSessionDate(iso: string | null): string {
@@ -31,6 +35,7 @@ function formatSessionDate(iso: string | null): string {
 export function PatientProfileClient({
   patient,
   currentUserId,
+  exercisesHistory,
 }: PatientProfileClientProps) {
   const [editOpen, setEditOpen] = useState(false);
 
@@ -81,29 +86,7 @@ export function PatientProfileClient({
             </p>
           </motion.section>
 
-          <motion.section
-            className={cn("p-5 sm:p-6", appCardSurface)}
-            variants={slideUp}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-              <Activity className="h-4 w-4 text-emerald-600" aria-hidden />
-              Sessions récentes
-            </div>
-            <p className="mt-3 text-sm text-gray-500">
-              Aucune session de testing pour l&apos;instant.
-            </p>
-            <Button
-              type="button"
-              className="mt-4 rounded-xl bg-[#007AFF] text-white hover:bg-[#0066CC]"
-              disabled
-              aria-disabled
-            >
-              <Play className="h-4 w-4" aria-hidden />
-              Nouvelle session
-            </Button>
-          </motion.section>
+          <ExerciseHistorySection history={exercisesHistory} />
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-2">
