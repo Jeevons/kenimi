@@ -157,7 +157,7 @@ export function PatientsPageClient({ currentUserId }: PatientsPageClientProps) {
 
   return (
     <main className="h-full min-w-0 w-full overflow-x-hidden bg-[#F9FAFB] overflow-y-auto md:flex md:flex-col md:overflow-y-hidden">
-      <div className="mx-auto max-w-6xl px-4 py-8 pb-28 md:flex md:h-full md:min-h-0 md:flex-col md:px-6 md:pb-0 lg:px-8">
+      <div className="mx-auto w-full min-w-0 px-6 py-8 pb-28 md:flex md:h-full md:min-h-0 md:flex-col md:pb-0 lg:px-8">
         <div className="mb-2 flex gap-4 items-center justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">

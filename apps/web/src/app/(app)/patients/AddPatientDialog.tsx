@@ -14,7 +14,12 @@ import { API_URL } from "@/lib/api-url";
 import { inputBase } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 
-export const genderValues = ["male", "female", "other", "not_specified"] as const;
+export const genderValues = [
+  "male",
+  "female",
+  "other",
+  "not_specified",
+] as const;
 
 export const createPatientSchema = z.object({
   firstName: z.string().min(1, "Prénom requis").max(100),
@@ -45,20 +50,23 @@ export interface AddPatientDialogProps {
   onCreated: (patientId: string) => void;
 }
 
-export function bodyFromForm(values: CreatePatientForm): Record<string, unknown> {
+export function bodyFromForm(
+  values: CreatePatientForm,
+): Record<string, unknown> {
   const body: Record<string, unknown> = {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
   };
   if (values.dateOfBirth?.trim()) body.dateOfBirth = values.dateOfBirth.trim();
   if (values.gender) body.gender = values.gender;
-  if (values.email?.trim()) body.email = values.email.trim().toLowerCase();
-  if (values.phone?.trim()) body.phone = values.phone.trim();
-  if (values.pathology?.trim()) body.pathology = values.pathology.trim();
-  if (values.notes?.trim()) body.notes = values.notes.trim();
   if (values.assignedToUserId && values.assignedToUserId !== "") {
     body.assignedToUserId = values.assignedToUserId;
   }
+  // Nullable fields: null = effacer la valeur existante
+  body.email = values.email?.trim() ? values.email.trim().toLowerCase() : null;
+  body.phone = values.phone?.trim() ? values.phone.trim() : null;
+  body.pathology = values.pathology?.trim() ? values.pathology.trim() : null;
+  body.notes = values.notes?.trim() ? values.notes.trim() : null;
   return body;
 }
 

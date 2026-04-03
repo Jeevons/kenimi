@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertDialog,
@@ -25,8 +25,11 @@ export function ArchivePatientButton({ patient }: ArchivePatientButtonProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pendingRef = useRef(false);
 
   async function handleConfirm() {
+    if (pendingRef.current) return;
+    pendingRef.current = true;
     setError(null);
     setLoading(true);
     try {
@@ -39,7 +42,6 @@ export function ArchivePatientButton({ patient }: ArchivePatientButtonProps) {
       );
       if (!res.ok) {
         setError("Archivage impossible. Réessayez.");
-        setLoading(false);
         return;
       }
       setOpen(false);
@@ -47,6 +49,8 @@ export function ArchivePatientButton({ patient }: ArchivePatientButtonProps) {
       router.refresh();
     } catch {
       setError("Erreur réseau.");
+    } finally {
+      pendingRef.current = false;
       setLoading(false);
     }
   }

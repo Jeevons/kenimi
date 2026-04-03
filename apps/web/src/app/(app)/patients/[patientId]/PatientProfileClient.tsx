@@ -3,14 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Activity, LineChart, Play } from "lucide-react";
+import { Activity, CalendarDays, LineChart, Play } from "lucide-react";
 import { ArchivePatientButton } from "./ArchivePatientButton";
 import { EditPatientDialog } from "./EditPatientDialog";
 import { PatientInfoCard } from "@/components/organisms/PatientInfoCard";
 import { PatientProfileHeader } from "@/components/organisms/PatientProfileHeader";
 import { Button } from "@/components/ui/button";
 import { fadeIn, slideUp } from "@/lib/animations";
-import { glassFormPanel } from "@/lib/design-tokens";
+import { appCardSurface } from "@/lib/design-tokens";
 import type { PatientDetail } from "@/lib/patients-types";
 import { cn } from "@/lib/utils";
 
@@ -35,20 +35,13 @@ export function PatientProfileClient({
   const [editOpen, setEditOpen] = useState(false);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full min-w-0 space-y-6">
       <Link
         href="/patients"
         className="inline-flex text-sm font-medium text-blue-600 hover:underline"
       >
         ← Liste des patients
       </Link>
-
-      <PatientProfileHeader
-        patient={patient}
-        currentUserId={currentUserId}
-        onEditClick={() => setEditOpen(true)}
-        archiveSlot={<ArchivePatientButton patient={patient} />}
-      />
 
       <EditPatientDialog
         open={editOpen}
@@ -57,10 +50,23 @@ export function PatientProfileClient({
         currentUserId={currentUserId}
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr] lg:items-start">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <PatientProfileHeader
+            patient={patient}
+            currentUserId={currentUserId}
+            onEditClick={() => setEditOpen(true)}
+            archiveSlot={<ArchivePatientButton patient={patient} />}
+          />
+        </div>
+
+        <div className="flex min-h-0 min-w-0 flex-col self-stretch lg:col-start-2 lg:row-start-1">
+          <PatientInfoCard patient={patient} />
+        </div>
+
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
           <motion.section
-            className={cn("rounded-2xl p-5 sm:p-6", glassFormPanel)}
+            className={cn("p-5 sm:p-6", appCardSurface)}
             variants={slideUp}
             initial="hidden"
             animate="visible"
@@ -76,7 +82,7 @@ export function PatientProfileClient({
           </motion.section>
 
           <motion.section
-            className={cn("rounded-2xl p-5 sm:p-6", glassFormPanel)}
+            className={cn("p-5 sm:p-6", appCardSurface)}
             variants={slideUp}
             initial="hidden"
             animate="visible"
@@ -100,44 +106,53 @@ export function PatientProfileClient({
           </motion.section>
         </div>
 
-        <div className="space-y-6">
-          <PatientInfoCard patient={patient} />
-
-          <motion.div
-            className={cn("rounded-2xl p-5 sm:p-6", glassFormPanel)}
+        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+          <motion.section
+            className={cn("p-5 sm:p-6", appCardSurface)}
             variants={slideUp}
             initial="hidden"
             animate="visible"
           >
-            <motion.h2
-              className="text-sm font-semibold text-gray-900"
+            <motion.div
+              className="flex items-center gap-2 text-sm font-semibold text-gray-900"
               variants={fadeIn}
             >
-              Dernière session
-            </motion.h2>
-            <dl className="mt-4 space-y-3 text-sm">
-              <div>
-                <dt className="text-xs font-medium text-gray-500">Date</dt>
-                <dd className="text-gray-800">
-                  {formatSessionDate(patient.lastSessionDate)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-gray-500">Exercice</dt>
-                <dd className="text-gray-800">
-                  {patient.lastSessionExercise?.trim()
-                    ? patient.lastSessionExercise
-                    : "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-gray-500">
-                  Total sessions
-                </dt>
-                <dd className="text-gray-800">{patient.totalSessions}</dd>
-              </div>
-            </dl>
-          </motion.div>
+              <CalendarDays
+                className="h-4 w-4 shrink-0 text-amber-600"
+                aria-hidden
+              />
+              Planning des sessions
+            </motion.div>
+            <div className="mt-5">
+              <h3 className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                Dernière session
+              </h3>
+              <dl className="mt-3 space-y-3 text-sm">
+                <div>
+                  <dt className="text-xs font-medium text-gray-500">Date</dt>
+                  <dd className="text-gray-800">
+                    {formatSessionDate(patient.lastSessionDate)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-gray-500">
+                    Exercice
+                  </dt>
+                  <dd className="text-gray-800">
+                    {patient.lastSessionExercise?.trim()
+                      ? patient.lastSessionExercise
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-gray-500">
+                    Total sessions
+                  </dt>
+                  <dd className="text-gray-800">{patient.totalSessions}</dd>
+                </div>
+              </dl>
+            </div>
+          </motion.section>
         </div>
       </div>
     </div>

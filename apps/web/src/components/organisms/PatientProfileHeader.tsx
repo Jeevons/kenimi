@@ -2,10 +2,11 @@
 
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Pencil } from "lucide-react";
+import { Mail, Pencil, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fadeIn, slideUp } from "@/lib/animations";
 import { computeAge } from "@/lib/patient-age";
+import { appCardSurface } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 import type { PatientDetail } from "@/lib/patients-types";
 
@@ -44,7 +45,7 @@ export interface PatientProfileHeaderProps {
 
 export function PatientProfileHeaderSkeleton() {
   return (
-    <div className="animate-pulse rounded-[28px] border border-gray-200/60 bg-white/40 p-6 sm:p-8">
+    <div className={cn("animate-pulse p-6 sm:p-8", appCardSurface)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex gap-4">
           <div className="h-16 w-16 shrink-0 rounded-2xl bg-gray-200" />
@@ -59,6 +60,13 @@ export function PatientProfileHeaderSkeleton() {
           <div className="h-9 w-28 rounded-lg bg-gray-200" />
         </div>
       </div>
+      <div className="mt-6 border-t border-gray-200/60 pt-6">
+        <div className="h-3 w-28 rounded bg-gray-200" />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="h-10 rounded-lg bg-gray-200" />
+          <div className="h-10 rounded-lg bg-gray-200" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -69,10 +77,8 @@ export function PatientProfileHeader({
   onEditClick,
   archiveSlot,
 }: PatientProfileHeaderProps) {
-  const ageDisplay =
-    patient.dateOfBirth != null && patient.dateOfBirth !== ""
-      ? String(computeAge(patient.dateOfBirth))
-      : "—";
+  const age = computeAge(patient.dateOfBirth ?? null);
+  const ageDisplay = age !== null ? String(age) : "—";
   const genderDisplay = patient.gender
     ? (GENDER_LABEL[patient.gender] ?? patient.gender)
     : "—";
@@ -82,9 +88,7 @@ export function PatientProfileHeader({
 
   return (
     <motion.div
-      className={cn(
-        "rounded-[28px] border border-gray-400/10 bg-white/10 p-6 shadow-[0_1px_6px_rgba(0,0,0,0.04)] backdrop-blur-2xl sm:p-8",
-      )}
+      className={cn(appCardSurface, "p-6 sm:p-8")}
       variants={slideUp}
       initial="hidden"
       animate="visible"
@@ -119,13 +123,6 @@ export function PatientProfileHeader({
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900">
               {patient.firstName} {patient.lastName}
             </h1>
-            {patient.pathology ? (
-              <p className="mt-1 text-sm text-gray-600">{patient.pathology}</p>
-            ) : (
-              <p className="mt-1 text-sm text-gray-500">
-                Aucune pathologie renseignée
-              </p>
-            )}
             <p className="mt-3 text-xs text-gray-500">
               Âge : {ageDisplay} · Genre : {genderDisplay} · Créé le {created}
             </p>
@@ -135,7 +132,7 @@ export function PatientProfileHeader({
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2 lg:justify-end">
           <Button
             type="button"
             variant="outline"
@@ -147,6 +144,38 @@ export function PatientProfileHeader({
           </Button>
           {archiveSlot}
         </div>
+      </div>
+
+      <div className="mt-6 border-t border-gray-100 pt-6">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+          Coordonnées
+        </p>
+        <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+          <li className="flex gap-3">
+            <Mail
+              className="mt-0.5 h-4 w-4 shrink-0 text-gray-400"
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gray-500">E-mail</p>
+              <p className="break-all text-sm text-gray-800">
+                {patient.email?.trim() ? patient.email : "—"}
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-3">
+            <Phone
+              className="mt-0.5 h-4 w-4 shrink-0 text-gray-400"
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gray-500">Téléphone</p>
+              <p className="text-sm text-gray-800">
+                {patient.phone?.trim() ? patient.phone : "—"}
+              </p>
+            </div>
+          </li>
+        </ul>
       </div>
     </motion.div>
   );

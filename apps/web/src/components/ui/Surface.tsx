@@ -1,6 +1,7 @@
 'use client'
 
 import type { ComponentPropsWithoutRef, ElementType } from 'react'
+import { appCardSurface } from '@/lib/design-tokens'
 import { cn } from '@/lib/utils'
 
 export type SurfaceVariant = 'default' | 'subtle' | 'liquid'
@@ -15,9 +16,9 @@ export type SurfaceProps = SurfaceOwnProps &
   Omit<ComponentPropsWithoutRef<'div'>, keyof SurfaceOwnProps>
 
 const VARIANT_CLASSES: Record<SurfaceVariant, string> = {
-  default: 'bg-white border border-gray-100 shadow-sm',
-  subtle: 'bg-white/70 border border-gray-100 shadow-sm',
-  liquid: 'liquid-glass-surface',
+  default: appCardSurface,
+  subtle: 'rounded-[24px] bg-white/70 border border-gray-100 shadow-sm',
+  liquid: 'rounded-[24px] liquid-glass-surface',
 }
 
 export function Surface({
@@ -29,11 +30,7 @@ export function Surface({
   const Comp = (asElement ?? 'div') as ElementType
   return (
     <Comp
-      className={cn(
-        'rounded-[24px] transition-colors',
-        VARIANT_CLASSES[variant],
-        className
-      )}
+      className={cn('transition-colors', VARIANT_CLASSES[variant], className)}
       {...props}
     />
   )

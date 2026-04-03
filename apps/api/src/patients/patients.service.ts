@@ -302,9 +302,12 @@ export class PatientsService {
 
   async update(
     tenantId: string,
+    betterAuthUserId: string,
     id: string,
     dto: UpdatePatientDto,
   ): Promise<PatientDetail> {
+    const appUserId = await this.resolveAppUserId(betterAuthUserId, tenantId);
+
     const patch: Partial<typeof patients.$inferInsert> = {
       updatedAt: new Date(),
     };
@@ -314,27 +317,42 @@ export class PatientsService {
     if (dto.dateOfBirth !== undefined) patch.dateOfBirth = dto.dateOfBirth;
     if (dto.gender !== undefined) patch.gender = dto.gender;
     if (dto.email !== undefined)
-      patch.email = dto.email.toLowerCase().trim();
-    if (dto.phone !== undefined) patch.phone = dto.phone.trim();
+      patch.email = dto.email === null ? null : dto.email.toLowerCase().trim();
+    if (dto.phone !== undefined)
+      patch.phone = dto.phone === null ? null : dto.phone.trim();
     if (dto.pathology !== undefined) patch.pathology = dto.pathology;
     if (dto.notes !== undefined) patch.notes = dto.notes;
     if (dto.assignedToUserId !== undefined)
       patch.assignedToUserId = dto.assignedToUserId;
 
     try {
-      const result = await this.db.db
-        .update(patients)
-        .set(patch)
-        .where(
-          and(
-            eq(patients.id, id),
-            eq(patients.tenantId, tenantId),
-            isNull(patients.deletedAt),
-          ),
-        )
-        .returning({ id: patients.id });
+      await this.db.db.transaction(async (tx) => {
+        const result = await tx
+          .update(patients)
+          .set(patch)
+          .where(
+            and(
+              eq(patients.id, id),
+              eq(patients.tenantId, tenantId),
+              isNull(patients.deletedAt),
+            ),
+          )
+          .returning({ id: patients.id });
 
-      if (result.length === 0) throw new NotFoundException("PATIENT_NOT_FOUND");
+        if (result.length === 0)
+          throw new NotFoundException("PATIENT_NOT_FOUND");
+
+        await this.audit.log(
+          {
+            tenantId,
+            userId: appUserId,
+            action: "patient.updated",
+            resourceType: "patient",
+            resourceId: id,
+          },
+          tx,
+        );
+      });
     } catch (e: unknown) {
       if (e instanceof NotFoundException) throw e;
       if (isUniqueViolation(e)) {
@@ -352,10 +370,7 @@ export class PatientsService {
     id: string,
     meta: { ipAddress?: string; userAgent?: string | string[] },
   ): Promise<PatientDetail> {
-    const appUserId = await this.resolveAppUserId(
-      betterAuthUserId,
-      tenantId,
-    );
+    const appUserId = await this.resolveAppUserId(betterAuthUserId, tenantId);
 
     const rawUa = meta.userAgent;
     const userAgent =
@@ -374,6 +389,7 @@ export class PatientsService {
             eq(patients.id, id),
             eq(patients.tenantId, tenantId),
             isNull(patients.deletedAt),
+            eq(patients.isArchived, false),
           ),
         )
         .returning({ id: patients.id });
