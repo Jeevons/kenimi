@@ -28,7 +28,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <main className="h-full min-w-0 w-full overflow-y-auto overflow-x-clip bg-[#F9FAFB] scroll-smooth">
-      <div className="mx-auto flex min-h-full min-w-0 w-full max-w-6xl flex-col px-3 py-7 sm:px-6 sm:py-10 lg:px-10">
+      <div className="mx-auto flex min-h-full min-w-0 w-full max-w-6xl flex-col px-6 py-8 lg:px-8">
         <SettingsPageLayout
           nav={
             <div className="space-y-4">
