@@ -14,11 +14,9 @@ interface ExerciseHistorySectionProps {
 }
 
 function formatDate(iso: string): string {
-  try {
-    return new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "medium" });
-  } catch {
-    return "—";
-  }
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("fr-FR", { dateStyle: "medium" });
 }
 
 function formatVariation(kg: number | null, pct: number | null): string {
@@ -110,7 +108,10 @@ export function ExerciseHistorySection({
                   <th className="py-1.5 pr-3 font-medium text-gray-500">
                     Variation
                   </th>
-                  <th className="py-1.5 font-medium text-gray-500" />
+                  <th
+                    className="py-1.5 font-medium text-gray-500"
+                    aria-label="Actions"
+                  />
                 </tr>
               </thead>
               <tbody>

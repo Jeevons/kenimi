@@ -4,10 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PatientProfileClient } from "./PatientProfileClient";
 import { API_URL } from "@/lib/api-url";
 import { appCardSurface } from "@/lib/design-tokens";
-import type {
-  ExerciseHistoryGroup,
-  PatientDetail,
-} from "@/lib/patients-types";
+import type { ExerciseHistoryGroup, PatientDetail } from "@/lib/patients-types";
 import { getServerSession } from "@/lib/server-session";
 import { cn } from "@/lib/utils";
 
@@ -55,9 +52,14 @@ export default async function PatientDetailPage({
   }
 
   const patient = (await res.json()) as PatientDetail;
-  const exercisesHistory: ExerciseHistoryGroup[] = historyRes.ok
-    ? ((await historyRes.json()) as ExerciseHistoryGroup[])
-    : [];
+  let exercisesHistory: ExerciseHistoryGroup[] = [];
+  if (historyRes.ok) {
+    try {
+      exercisesHistory = (await historyRes.json()) as ExerciseHistoryGroup[];
+    } catch {
+      // Réponse non-JSON (ex: 500 HTML) — on affiche l'état vide plutôt que de crasher
+    }
+  }
 
   return (
     <main className="min-h-full bg-[#F9FAFB] px-6 py-8 lg:px-8">
