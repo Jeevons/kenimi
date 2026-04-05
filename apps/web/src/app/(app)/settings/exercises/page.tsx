@@ -1,21 +1,25 @@
-import { headers } from 'next/headers'
-import { notFound } from 'next/navigation'
-import { ExerciseLibraryClient } from './ExerciseLibraryClient'
-import type { ExercisesListResponse } from '@/lib/exercise-types'
-import { API_URL } from '@/lib/api-url'
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { ExerciseLibraryClient } from "./ExerciseLibraryClient";
+import type { ExercisesListResponse } from "@/lib/exercise-types";
+import { API_URL } from "@/lib/api-url";
 
 export default async function ExercisesSettingsPage() {
-  const h = await headers()
-  const cookieHeader = h.get('cookie') ?? ''
+  const h = await headers();
+  const cookieHeader = h.get("cookie") ?? "";
 
   const res = await fetch(`${API_URL}/api/v1/exercises`, {
     headers: { cookie: cookieHeader },
-    cache: 'no-store',
-  })
+    cache: "no-store",
+  });
 
-  if (!res.ok) notFound()
+  if (res.status === 401 || res.status === 403) {
+    redirect("/login");
+  }
 
-  const data: ExercisesListResponse = await res.json()
+  if (!res.ok) notFound();
 
-  return <ExerciseLibraryClient initialData={data} />
+  const data: ExercisesListResponse = await res.json();
+
+  return <ExerciseLibraryClient initialData={data} />;
 }
