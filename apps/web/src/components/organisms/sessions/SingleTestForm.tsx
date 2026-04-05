@@ -67,6 +67,7 @@ export function SingleTestForm({
   }, [load, reps, onValuesChange]);
 
   const showRepsWarning = reps > 30;
+  const hasCheckboxError = !!(errors.amplitudeConfirmed || errors.tempoConfirmed);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -121,10 +122,15 @@ export function SingleTestForm({
       </FormField>
 
       {/* Prérequis obligatoires (AC#8) */}
-      <div className="space-y-3 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+      <div
+        className={cn(
+          "space-y-3 rounded-2xl border p-4 transition-colors",
+          hasCheckboxError ? "border-red-200 bg-red-50" : "border-gray-100 bg-gray-50",
+        )}
+      >
         <div className="flex items-center gap-2">
-          <Info className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-          <p className="text-xs font-semibold text-gray-500">
+          <Info className={cn("h-3.5 w-3.5 shrink-0", hasCheckboxError ? "text-red-400" : "text-gray-400")} />
+          <p className={cn("text-xs font-semibold", hasCheckboxError ? "text-red-600" : "text-gray-500")}>
             Conditions à confirmer avant de continuer
           </p>
         </div>
@@ -161,7 +167,7 @@ export function SingleTestForm({
           </div>
         </label>
 
-        {(errors.amplitudeConfirmed || errors.tempoConfirmed) && (
+        {hasCheckboxError && (
           <p className="text-xs font-medium text-red-600">
             Les deux conditions doivent être confirmées avant de sauvegarder.
           </p>
