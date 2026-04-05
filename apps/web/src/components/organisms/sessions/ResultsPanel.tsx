@@ -4,8 +4,7 @@ import { calculateOneRMSingle, calculateTrainingZones, roundLoad } from "@kenimi
 import { TrainingZoneRow } from "@/components/molecules/sessions/TrainingZoneRow";
 import { TargetLoadCalculator } from "@/components/molecules/sessions/TargetLoadCalculator";
 import { ZoneBarSkeleton } from "@/components/atoms/ZoneBar";
-import { appCardSurface } from "@/lib/design-tokens";
-import { cn } from "@/lib/utils";
+import { Surface } from "@/components/ui/Surface";
 
 interface ResultsPanelProps {
   load: number | null;
@@ -29,16 +28,11 @@ export function ResultsPanel({
 
   if (!hasValidInput) {
     return (
-      <div
-        className={cn(
-          appCardSurface,
-          "flex items-center justify-center p-8 text-center",
-        )}
-      >
+      <Surface className="flex items-center justify-center p-8 text-center">
         <p className="text-sm text-gray-400">
           Saisissez une charge et des répétitions pour voir les résultats.
         </p>
-      </div>
+      </Surface>
     );
   }
 
@@ -48,7 +42,7 @@ export function ResultsPanel({
   const zones = calculateTrainingZones(calc.oneRM);
 
   return (
-    <div className={cn(appCardSurface, "space-y-5 p-6")}>
+    <Surface className="space-y-5 p-6">
       {/* En-tête résultats 1RM */}
       <div>
         <h3 className="mb-3 text-sm font-semibold text-gray-700">
@@ -94,13 +88,13 @@ export function ResultsPanel({
         roundingStep={roundingStep}
         defaultRER={defaultRER}
       />
-    </div>
+    </Surface>
   );
 }
 
 export function ResultsPanelSkeleton() {
   return (
-    <div className={cn(appCardSurface, "space-y-5 p-6")}>
+    <Surface className="space-y-5 p-6">
       <div className="space-y-2">
         <div className="h-4 w-24 animate-pulse rounded bg-gray-200" />
         <div className="grid grid-cols-3 gap-3">
@@ -115,6 +109,6 @@ export function ResultsPanelSkeleton() {
           <ZoneBarSkeleton key={i} />
         ))}
       </div>
-    </div>
+    </Surface>
   );
 }

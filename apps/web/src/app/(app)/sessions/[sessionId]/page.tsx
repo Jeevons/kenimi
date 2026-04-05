@@ -2,11 +2,10 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { SessionDetailView } from "@/components/organisms/sessions/SessionDetailView";
+import { Surface } from "@/components/ui/Surface";
 import { API_URL } from "@/lib/api-url";
 import { getServerSession } from "@/lib/server-session";
 import type { SessionDetailDto } from "@/lib/session-types";
-import { appCardSurface } from "@/lib/design-tokens";
-import { cn } from "@/lib/utils";
 
 export default async function SessionDetailPage({
   params,
@@ -29,8 +28,8 @@ export default async function SessionDetailPage({
 
   if (!res.ok) {
     return (
-      <main className="flex min-h-[50vh] items-center justify-center bg-[#F9FAFB] px-6 lg:px-8">
-        <div className={cn("max-w-md p-6 text-center", appCardSurface)}>
+      <main className="flex h-full items-center justify-center bg-[#F9FAFB] px-6 lg:px-8">
+        <Surface className="max-w-md p-6 text-center">
           <p className="text-sm text-red-600">
             Impossible de charger cette session. Réessayez plus tard.
           </p>
@@ -40,7 +39,7 @@ export default async function SessionDetailPage({
           >
             Retour à la liste des patients
           </Link>
-        </div>
+        </Surface>
       </main>
     );
   }
@@ -48,7 +47,7 @@ export default async function SessionDetailPage({
   const data = (await res.json()) as SessionDetailDto;
 
   return (
-    <main className="min-h-full bg-[#F9FAFB] px-6 py-8 lg:px-8">
+    <main className="h-full overflow-y-auto bg-[#F9FAFB] px-6 py-8 lg:px-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Session</h1>

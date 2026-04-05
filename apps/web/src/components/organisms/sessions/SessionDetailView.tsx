@@ -1,8 +1,8 @@
 import { TrainingZoneRow } from "@/components/molecules/sessions/TrainingZoneRow";
 import { FatigueWarning } from "@/components/molecules/sessions/FatigueWarning";
-import type { SessionDetailDto } from "@/lib/session-types";
-import { appCardSurface } from "@/lib/design-tokens";
+import { Surface } from "@/components/ui/Surface";
 import { cn } from "@/lib/utils";
+import type { SessionDetailDto } from "@/lib/session-types";
 
 interface SessionDetailViewProps {
   data: SessionDetailDto;
@@ -27,7 +27,7 @@ export function SessionDetailView({ data }: SessionDetailViewProps) {
   return (
     <div className="space-y-6">
       {/* En-tête session */}
-      <div className={cn(appCardSurface, "p-6")}>
+      <Surface className="p-6">
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-lg font-bold text-gray-900">
             Détail de la session
@@ -48,11 +48,11 @@ export function SessionDetailView({ data }: SessionDetailViewProps) {
           <InfoItem label="Statut" value="Complétée" />
           <InfoItem label="Formule" value={result?.formulaVersion ?? "—"} />
         </div>
-      </div>
+      </Surface>
 
       {/* Données saisies */}
       {entry && (
-        <div className={cn(appCardSurface, "p-6")}>
+        <Surface className="p-6">
           <h2 className="mb-4 text-base font-semibold text-gray-800">
             Données de la session
           </h2>
@@ -77,12 +77,12 @@ export function SessionDetailView({ data }: SessionDetailViewProps) {
               label="Tempo conservé"
             />
           </div>
-        </div>
+        </Surface>
       )}
 
       {/* Résultats 1RM */}
       {result && (
-        <div className={cn(appCardSurface, "p-6")}>
+        <Surface className="p-6">
           <h2 className="mb-4 text-base font-semibold text-gray-800">
             Résultats 1RM
           </h2>
@@ -114,12 +114,12 @@ export function SessionDetailView({ data }: SessionDetailViewProps) {
               Calculé le {formattedCalculatedAt}
             </p>
           )}
-        </div>
+        </Surface>
       )}
 
       {/* Zones d'entraînement */}
       {zones.length > 0 && (
-        <div className={cn(appCardSurface, "p-6")}>
+        <Surface className="p-6">
           <h2 className="mb-4 text-base font-semibold text-gray-800">
             Zones d&apos;entraînement
           </h2>
@@ -141,7 +141,7 @@ export function SessionDetailView({ data }: SessionDetailViewProps) {
               />
             ))}
           </div>
-        </div>
+        </Surface>
       )}
 
       {/* Avertissement fatigue non masquable (AC#12) */}

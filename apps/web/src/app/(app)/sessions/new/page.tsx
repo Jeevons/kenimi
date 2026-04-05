@@ -49,7 +49,7 @@ export default async function NewSessionPage({
   const defaultRER = prefs.defaultRER ?? 2;
 
   return (
-    <main className="min-h-full bg-[#F9FAFB] px-6 py-8 lg:px-8">
+    <main className="h-full overflow-y-auto bg-[#F9FAFB] px-6 py-8 lg:px-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Nouvelle session</h1>
         <p className="mt-1 text-sm text-gray-500">

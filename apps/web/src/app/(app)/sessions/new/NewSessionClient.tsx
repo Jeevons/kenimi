@@ -1,14 +1,19 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
+import { motion } from "framer-motion";
+import { Dumbbell, CalendarDays, User } from "lucide-react";
+import { Select, type SelectOption } from "@/components/atoms/Select";
+import { DatePicker } from "@/components/atoms/DatePicker";
+import { Surface } from "@/components/ui/Surface";
+import { FormField } from "@/components/molecules/forms/FormField";
 import { SingleTestForm, type SingleTestFormValues } from "@/components/organisms/sessions/SingleTestForm";
 import { ResultsPanel } from "@/components/organisms/sessions/ResultsPanel";
 import { SessionPreviewDialog } from "@/components/organisms/sessions/SessionPreviewDialog";
+import { fadeIn, slideUp } from "@/lib/animations";
 import type { PatientListItem } from "@/lib/patients-types";
 import type { ExerciseDto } from "@/lib/exercise-types";
 import type { CreateSessionPayload } from "@/lib/session-types";
-import { appCardSurface } from "@/lib/design-tokens";
-import { cn } from "@/lib/utils";
 
 interface NewSessionClientProps {
   patients: PatientListItem[];
@@ -28,124 +33,127 @@ export function NewSessionClient({
   const [patientId, setPatientId] = useState(prefillPatientId ?? "");
   const [exerciseId, setExerciseId] = useState("");
   const [sessionDate, setSessionDate] = useState<string>(
-    new Date().toISOString().split("T")[0] ?? new Date().toISOString().slice(0, 10),
+    new Date().toISOString().slice(0, 10),
   );
-  // mode fixé à 'single' pour cette story (AC#1 — mode multiple désactivé)
-  const mode = "single" as const;
-
-  const [liveValues, setLiveValues] = useState<{
-    load: number;
-    reps: number;
-  } | null>(null);
-  const [previewPayload, setPreviewPayload] =
-    useState<CreateSessionPayload | null>(null);
+  const [liveValues, setLiveValues] = useState<{ load: number; reps: number } | null>(null);
+  const [previewPayload, setPreviewPayload] = useState<CreateSessionPayload | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  const allExercises = [...exercises.globals, ...exercises.custom];
+  // Options pour les sélecteurs
+  const patientOptions = useMemo<SelectOption<string>[]>(() => [
+    { value: "", label: "Sélectionner un patient…", disabled: true },
+    ...patients
+      .filter((p) => !p.isArchived)
+      .map((p) => ({ value: p.id, label: `${p.firstName} ${p.lastName}` })),
+  ], [patients]);
+
+  const exerciseOptions = useMemo<SelectOption<string>[]>(() => {
+    const opts: SelectOption<string>[] = [
+      { value: "", label: "Sélectionner un exercice…", disabled: true },
+    ];
+    exercises.globals.forEach((e) => opts.push({ value: e.id, label: e.name }));
+    exercises.custom.forEach((e) => opts.push({ value: e.id, label: `${e.name} ✦` }));
+    return opts;
+  }, [exercises]);
+
+  const selectedPatient = patients.find((p) => p.id === patientId);
+  const selectedExercise = [
+    ...exercises.globals,
+    ...exercises.custom,
+  ].find((e) => e.id === exerciseId);
+
+  const isPatientFixed = Boolean(prefillPatientId);
+  const canShowForm = Boolean(patientId && exerciseId);
 
   const handleValuesChange = useCallback(
-    (values: { load: number; reps: number } | null) => {
-      setLiveValues(values);
-    },
+    (values: { load: number; reps: number } | null) => setLiveValues(values),
     [],
   );
 
   const handleFormSubmit = (values: SingleTestFormValues) => {
     if (!patientId || !exerciseId) return;
-    const payload: CreateSessionPayload = {
+    setPreviewPayload({
       patientId,
       exerciseId,
-      mode,
+      mode: "single",
       sessionDate,
       amplitudeConfirmed: values.amplitudeConfirmed,
       tempoConfirmed: values.tempoConfirmed,
       notes: values.notes,
       entries: [{ orderIndex: 1, load: values.load, reps: values.reps }],
-    };
-    setPreviewPayload(payload);
+    });
     setPreviewOpen(true);
   };
 
-  const selectedPatient = patients.find((p) => p.id === patientId);
-  const selectedExercise = allExercises.find((e) => e.id === exerciseId);
-
   return (
-    <div className="space-y-6">
-      {/* Étape 1 : sélection patient / exercice / date / mode */}
-      <div className={cn(appCardSurface, "space-y-4 p-6")}>
-        <h2 className="text-base font-semibold text-gray-800">
-          Configuration de la session
-        </h2>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {/* Patient */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Patient</label>
-            <select
-              value={patientId}
-              onChange={(e) => setPatientId(e.target.value)}
-              className="w-full rounded-xl border border-gray-200/50 bg-white/60 px-3 py-2.5 text-sm text-gray-900 focus:border-[#007AFF]/50 focus:outline-none"
-            >
-              <option value="">Sélectionner un patient…</option>
-              {patients
-                .filter((p) => !p.isArchived)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.firstName} {p.lastName}
-                  </option>
-                ))}
-            </select>
+    <div className="space-y-5">
+      {/* ── Configuration de la session ── */}
+      <motion.div variants={slideUp} initial="hidden" animate="visible">
+        <Surface className="p-5 sm:p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50">
+              <CalendarDays className="h-4 w-4 text-blue-600" />
+            </div>
+            <h2 className="text-base font-bold text-gray-900">Configuration</h2>
           </div>
 
-          {/* Exercice */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Exercice</label>
-            <select
-              value={exerciseId}
-              onChange={(e) => setExerciseId(e.target.value)}
-              className="w-full rounded-xl border border-gray-200/50 bg-white/60 px-3 py-2.5 text-sm text-gray-900 focus:border-[#007AFF]/50 focus:outline-none"
-            >
-              <option value="">Sélectionner un exercice…</option>
-              {exercises.globals.length > 0 && (
-                <optgroup label="Exercices globaux">
-                  {exercises.globals.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {exercises.custom.length > 0 && (
-                <optgroup label="Exercices personnalisés">
-                  {exercises.custom.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Patient — fixé si venu de la fiche patient */}
+            {isPatientFixed && selectedPatient ? (
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-gray-400" />
+                  Patient
+                </p>
+                <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2.5">
+                  <span className="text-sm font-medium text-blue-900">
+                    {selectedPatient.firstName} {selectedPatient.lastName}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <FormField htmlFor="patient-select" label="Patient">
+                <Select<string>
+                  id="patient-select"
+                  value={patientId}
+                  onChange={setPatientId}
+                  options={patientOptions}
+                  triggerWidth="full"
+                />
+              </FormField>
+            )}
+
+            {/* Exercice */}
+            <FormField htmlFor="exercise-select" label="Exercice">
+              <Select<string>
+                id="exercise-select"
+                value={exerciseId}
+                onChange={setExerciseId}
+                options={exerciseOptions}
+                triggerWidth="full"
+              />
+            </FormField>
+
+            {/* Date */}
+            <FormField htmlFor="session-date" label="Date">
+              <DatePicker
+                id="session-date"
+                value={sessionDate}
+                onChange={setSessionDate}
+                toDate={new Date()}
+                allowClear={false}
+              />
+            </FormField>
           </div>
 
-          {/* Date */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Date</label>
-            <input
-              type="date"
-              value={sessionDate}
-              onChange={(e) => setSessionDate(e.target.value)}
-              className="w-full rounded-xl border border-gray-200/50 bg-white/60 px-3 py-2.5 text-sm text-gray-900 focus:border-[#007AFF]/50 focus:outline-none"
-            />
-          </div>
-
-          {/* Mode — Tests multiples désactivé (AC#1, AC — story 4.2) */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Mode</label>
-            <div className="flex gap-2">
+          {/* Mode — désactivé pour cette story */}
+          <div className="mt-4 space-y-1.5">
+            <p className="text-sm font-medium text-gray-700">Mode de test</p>
+            <div className="inline-flex gap-2">
               <button
                 type="button"
-                className="flex-1 rounded-xl border border-[#007AFF] bg-[#007AFF]/10 px-3 py-2.5 text-sm font-medium text-[#007AFF]"
                 aria-pressed="true"
+                className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
               >
                 Test unique
               </button>
@@ -153,37 +161,42 @@ export function NewSessionClient({
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="relative flex-1 cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-400"
+                className="flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2 text-sm text-gray-400"
               >
                 Tests multiples
-                <span className="ml-1.5 rounded bg-gray-200 px-1 py-0.5 text-[10px] font-medium text-gray-500">
+                <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
                   Bientôt
                 </span>
               </button>
             </div>
           </div>
-        </div>
-      </div>
+        </Surface>
+      </motion.div>
 
-      {/* Étape 2 : formulaire + panneau résultats (côte à côte sur grand écran) */}
-      {patientId && exerciseId ? (
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Formulaire saisie */}
-          <div className={cn(appCardSurface, "p-6")}>
-            <h2 className="mb-5 text-base font-semibold text-gray-800">
-              Saisie des données
-            </h2>
+      {/* ── Saisie + Résultats ── */}
+      {canShowForm ? (
+        <motion.div
+          variants={fadeIn}
+          initial="hidden"
+          animate="visible"
+          className="grid gap-5 lg:grid-cols-2"
+        >
+          {/* Formulaire de saisie */}
+          <Surface className="p-5 sm:p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50">
+                <Dumbbell className="h-4 w-4 text-violet-600" />
+              </div>
+              <h2 className="text-base font-bold text-gray-900">Saisie des données</h2>
+            </div>
             <SingleTestForm
               onValuesChange={handleValuesChange}
               onSubmit={handleFormSubmit}
             />
-          </div>
+          </Surface>
 
-          {/* Panneau résultats temps réel (AC#2, #3, #6, #7) */}
+          {/* Panneau résultats temps réel */}
           <div>
-            <h2 className="mb-3 text-base font-semibold text-gray-800">
-              Résultats temps réel
-            </h2>
             <ResultsPanel
               load={liveValues?.load ?? null}
               reps={liveValues?.reps ?? null}
@@ -191,16 +204,16 @@ export function NewSessionClient({
               defaultRER={defaultRER}
             />
           </div>
-        </div>
+        </motion.div>
       ) : (
-        <div className={cn(appCardSurface, "flex items-center justify-center p-10 text-center")}>
+        <Surface className="flex items-center justify-center p-10 text-center" variant="subtle">
           <p className="text-sm text-gray-400">
-            Sélectionnez un patient et un exercice pour démarrer.
+            Sélectionnez un patient et un exercice pour saisir les données.
           </p>
-        </div>
+        </Surface>
       )}
 
-      {/* Modale de récapitulatif (AC#9, #10, #11) */}
+      {/* Modale récapitulatif */}
       {previewPayload && selectedPatient && selectedExercise && (
         <SessionPreviewDialog
           open={previewOpen}
