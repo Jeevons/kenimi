@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "exercises_tenant_name_unique" ON "exercises" USING btree ("tenant_id","name") WHERE "exercises"."is_global" = false AND "exercises"."deleted_at" IS NULL;
