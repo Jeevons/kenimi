@@ -36,6 +36,13 @@
       "when": 1774708607759,
       "tag": "0004_clear_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1775384614223,
+      "tag": "0005_add_exercises_tenant_name_unique_index",
+      "breakpoints": true
     }
   ]
 }

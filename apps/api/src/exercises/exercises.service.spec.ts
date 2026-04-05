@@ -168,7 +168,7 @@ describe("ExercisesService", () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it("lève NotFoundException si exercice appartient à un autre tenant", async () => {
+    it("lève ForbiddenException si exercice appartient à un autre tenant", async () => {
       const otherTenantExercise = { ...customExercise, tenantId: OTHER_TENANT };
       const chain = {
         from: () => chain,
@@ -179,9 +179,9 @@ describe("ExercisesService", () => {
       const db = { db: { select: mock(() => chain) } };
       const svc = new ExercisesService(db as never);
 
-      await expect(
-        svc.findOne(TENANT_ID, EXERCISE_ID),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(svc.findOne(TENANT_ID, EXERCISE_ID)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
     });
   });
 
@@ -199,18 +199,34 @@ describe("ExercisesService", () => {
         limit: () => Promise.resolve([]),
       };
 
+      // Mock resolveAppUserId : retourne l'ID applicatif de l'utilisateur
+      const userChain = {
+        from: () => userChain,
+        where: () => userChain,
+        orderBy: () => Promise.resolve([{ id: USER_ID }]),
+        limit: () => Promise.resolve([{ id: USER_ID }]),
+      };
+
       const insertChain = {
         values: () => insertChain,
         returning: () => Promise.resolve([createdExercise]),
       };
 
-      const selectFn = mock(() => noConflictChain);
+      let selectCallCount = 0;
+      const selectFn = mock(() => {
+        selectCallCount++;
+        // 1er appel : vérification unicité du nom (noConflict)
+        // 2ème appel : resolveAppUserId (retourne l'utilisateur)
+        return selectCallCount === 1 ? noConflictChain : userChain;
+      });
       const insertFn = mock(() => insertChain);
 
       const db = { db: { select: selectFn, insert: insertFn } };
       const svc = new ExercisesService(db as never);
 
-      const result = await svc.create(TENANT_ID, USER_ID, { name: "Nouveau exercice" });
+      const result = await svc.create(TENANT_ID, USER_ID, {
+        name: "Nouveau exercice",
+      });
 
       expect(result!.name).toBe("Nouveau exercice");
       expect(insertFn).toHaveBeenCalled();
@@ -270,7 +286,9 @@ describe("ExercisesService", () => {
       };
       const svc = new ExercisesService(db as never);
 
-      const result = await svc.update(TENANT_ID, EXERCISE_ID, { name: "Curl barre" });
+      const result = await svc.update(TENANT_ID, EXERCISE_ID, {
+        name: "Curl barre",
+      });
 
       expect(result!.name).toBe("Curl barre");
     });
@@ -293,8 +311,7 @@ describe("ExercisesService", () => {
 
     it("lève ForbiddenException pour un exercice appartenant à un autre tenant", async () => {
       const otherTenantExercise = { ...customExercise, tenantId: OTHER_TENANT };
-      // findOne from this tenant perspective: la méthode findOne lèvera NotFoundException
-      // car l'exercice n'appartient pas au tenant courant
+      // findOne lève désormais ForbiddenException (403) pour les exercices d'un autre tenant
       const chain = {
         from: () => chain,
         where: () => chain,
@@ -307,7 +324,7 @@ describe("ExercisesService", () => {
 
       await expect(
         svc.update(TENANT_ID, EXERCISE_ID, { name: "Modifié" }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
     it("lève NotFoundException pour un id inexistant", async () => {
@@ -322,7 +339,9 @@ describe("ExercisesService", () => {
       const svc = new ExercisesService(db as never);
 
       await expect(
-        svc.update(TENANT_ID, "00000000-0000-0000-0000-000000000000", { name: "X" }),
+        svc.update(TENANT_ID, "00000000-0000-0000-0000-000000000000", {
+          name: "X",
+        }),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
@@ -373,7 +392,7 @@ describe("ExercisesService", () => {
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it("lève NotFoundException si l'exercice appartient à un autre tenant", async () => {
+    it("lève ForbiddenException si l'exercice appartient à un autre tenant", async () => {
       const otherTenantExercise = { ...customExercise, tenantId: OTHER_TENANT };
       const chain = {
         from: () => chain,
@@ -385,9 +404,9 @@ describe("ExercisesService", () => {
       const db = { db: { select: mock(() => chain) } };
       const svc = new ExercisesService(db as never);
 
-      await expect(
-        svc.archive(TENANT_ID, EXERCISE_ID),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(svc.archive(TENANT_ID, EXERCISE_ID)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
     });
   });
 });

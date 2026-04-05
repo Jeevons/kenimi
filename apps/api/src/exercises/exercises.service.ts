@@ -3,16 +3,34 @@ import {
   ForbiddenException,
   NotFoundException,
   ConflictException,
-} from '@nestjs/common'
-import { DatabaseService } from '../database/database.service'
-import { exercises } from '@kenimi/shared'
-import { and, eq, isNull, asc } from 'drizzle-orm'
-import { CreateExerciseDto } from './dto/create-exercise.dto'
-import { UpdateExerciseDto } from './dto/update-exercise.dto'
+} from "@nestjs/common";
+import { DatabaseService } from "../database/database.service";
+import { exercises, users } from "@kenimi/shared";
+import { and, eq, isNull, asc } from "drizzle-orm";
+import { CreateExerciseDto } from "./dto/create-exercise.dto";
+import { UpdateExerciseDto } from "./dto/update-exercise.dto";
 
 @Injectable()
 export class ExercisesService {
   constructor(private readonly db: DatabaseService) {}
+
+  private async resolveAppUserId(
+    betterAuthUserId: string,
+    tenantId: string,
+  ): Promise<string> {
+    const [row] = await this.db.db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          eq(users.betterAuthUserId, betterAuthUserId),
+          eq(users.tenantId, tenantId),
+        ),
+      )
+      .limit(1);
+    if (!row) throw new NotFoundException("USER_NOT_FOUND");
+    return row.id;
+  }
 
   async list(tenantId: string) {
     const [globals, custom] = await Promise.all([
@@ -39,26 +57,36 @@ export class ExercisesService {
           ),
         )
         .orderBy(asc(exercises.name)),
-    ])
+    ]);
 
-    return { globals, custom }
+    return { globals, custom };
   }
 
-  async findOne(tenantId: string, id: string): Promise<typeof exercises.$inferSelect> {
+  async findOne(
+    tenantId: string,
+    id: string,
+  ): Promise<typeof exercises.$inferSelect> {
     const [exercise] = await this.db.db
       .select()
       .from(exercises)
       .where(and(eq(exercises.id, id), isNull(exercises.deletedAt)))
-      .limit(1)
+      .limit(1);
 
-    if (!exercise) throw new NotFoundException('EXERCISE_NOT_FOUND')
+    if (!exercise) throw new NotFoundException("EXERCISE_NOT_FOUND");
 
-    // Un exercice global est accessible à tous ; un exercice perso n'est accessible qu'à son tenant
-    if (!exercise.isGlobal && exercise.tenantId !== tenantId) {
-      throw new NotFoundException('EXERCISE_NOT_FOUND')
+    // Un exercice global est accessible à tous en lecture
+    // Un exercice perso : 403 si mauvais tenant (ne révèle pas accidentellement l'existence)
+    if (!exercise.isGlobal) {
+      if (exercise.tenantId !== tenantId) {
+        throw new ForbiddenException("FORBIDDEN");
+      }
+      // Un exercice archivé ne peut plus être récupéré pour mutation
+      if (!exercise.isActive) {
+        throw new NotFoundException("EXERCISE_NOT_FOUND");
+      }
     }
 
-    return exercise
+    return exercise;
   }
 
   async create(tenantId: string, userId: string, dto: CreateExerciseDto) {
@@ -73,15 +101,17 @@ export class ExercisesService {
           isNull(exercises.deletedAt),
         ),
       )
-      .limit(1)
+      .limit(1);
 
-    if (existing) throw new ConflictException('EXERCISE_NAME_CONFLICT')
+    if (existing) throw new ConflictException("EXERCISE_NAME_CONFLICT");
+
+    const createdByUserId = await this.resolveAppUserId(userId, tenantId);
 
     const [created] = await this.db.db
       .insert(exercises)
       .values({
         tenantId,
-        createdByUserId: userId,
+        createdByUserId,
         name: dto.name,
         description: dto.description ?? null,
         muscleGroups: dto.muscleGroups ?? null,
@@ -89,16 +119,16 @@ export class ExercisesService {
         isGlobal: false,
         isActive: true,
       })
-      .returning()
+      .returning();
 
-    return created
+    return created;
   }
 
   async update(tenantId: string, id: string, dto: UpdateExerciseDto) {
-    const exercise = await this.findOne(tenantId, id)
+    // findOne lance ForbiddenException si mauvais tenant et NotFoundException si archivé
+    const exercise = await this.findOne(tenantId, id);
 
-    if (exercise.isGlobal) throw new ForbiddenException('FORBIDDEN')
-    if (exercise.tenantId !== tenantId) throw new ForbiddenException('FORBIDDEN')
+    if (exercise.isGlobal) throw new ForbiddenException("FORBIDDEN");
 
     // Vérifier l'unicité du nom si le nom change
     if (dto.name && dto.name !== exercise.name) {
@@ -112,8 +142,8 @@ export class ExercisesService {
             isNull(exercises.deletedAt),
           ),
         )
-        .limit(1)
-      if (existing) throw new ConflictException('EXERCISE_NAME_CONFLICT')
+        .limit(1);
+      if (existing) throw new ConflictException("EXERCISE_NAME_CONFLICT");
     }
 
     const [updated] = await this.db.db
@@ -122,27 +152,29 @@ export class ExercisesService {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.category !== undefined && { category: dto.category }),
-        ...(dto.muscleGroups !== undefined && { muscleGroups: dto.muscleGroups }),
+        ...(dto.muscleGroups !== undefined && {
+          muscleGroups: dto.muscleGroups,
+        }),
         updatedAt: new Date(),
       })
-      .where(eq(exercises.id, id))
-      .returning()
+      .where(and(eq(exercises.id, id), eq(exercises.tenantId, tenantId)))
+      .returning();
 
-    return updated
+    return updated;
   }
 
   async archive(tenantId: string, id: string) {
-    const exercise = await this.findOne(tenantId, id)
+    // findOne lance ForbiddenException si mauvais tenant et NotFoundException si archivé
+    const exercise = await this.findOne(tenantId, id);
 
-    if (exercise.isGlobal) throw new ForbiddenException('FORBIDDEN')
-    if (exercise.tenantId !== tenantId) throw new ForbiddenException('FORBIDDEN')
+    if (exercise.isGlobal) throw new ForbiddenException("FORBIDDEN");
 
     const [archived] = await this.db.db
       .update(exercises)
       .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(exercises.id, id))
-      .returning()
+      .where(and(eq(exercises.id, id), eq(exercises.tenantId, tenantId)))
+      .returning();
 
-    return archived
+    return archived;
   }
 }
