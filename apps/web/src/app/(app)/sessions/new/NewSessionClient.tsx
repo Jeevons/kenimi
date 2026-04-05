@@ -98,8 +98,8 @@ export function NewSessionClient({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Patient — fixé si venu de la fiche patient */}
-            {isPatientFixed && selectedPatient ? (
+            {/* Patient — chip fixé si venu de la fiche patient, dropdown sinon */}
+            {isPatientFixed ? (
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5 text-gray-400" />
@@ -107,7 +107,9 @@ export function NewSessionClient({
                 </p>
                 <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2.5">
                   <span className="text-sm font-medium text-blue-900">
-                    {selectedPatient.firstName} {selectedPatient.lastName}
+                    {selectedPatient
+                      ? `${selectedPatient.firstName} ${selectedPatient.lastName}`
+                      : patientId}
                   </span>
                 </div>
               </div>
