@@ -21,7 +21,7 @@ export default async function NewSessionPage({
   const cookieHeader = h.get("cookie") ?? "";
 
   const [patientsRes, exercisesRes, meRes] = await Promise.all([
-    fetch(`${API_URL}/api/v1/patients?limit=500&page=1`, {
+    fetch(`${API_URL}/api/v1/patients?limit=500&page=1&archive=all`, {
       headers: { cookie: cookieHeader },
       cache: "no-store",
     }),

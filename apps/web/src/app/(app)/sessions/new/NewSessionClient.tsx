@@ -214,12 +214,16 @@ export function NewSessionClient({
       )}
 
       {/* Modale récapitulatif */}
-      {previewPayload && selectedPatient && selectedExercise && (
+      {previewPayload && selectedExercise && (
         <SessionPreviewDialog
           open={previewOpen}
           onOpenChange={setPreviewOpen}
           payload={previewPayload}
-          patientName={`${selectedPatient.firstName} ${selectedPatient.lastName}`}
+          patientName={
+            selectedPatient
+              ? `${selectedPatient.firstName} ${selectedPatient.lastName}`
+              : "—"
+          }
           exerciseName={selectedExercise.name}
           roundingStep={roundingStep}
         />
