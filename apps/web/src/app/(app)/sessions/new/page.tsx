@@ -5,7 +5,7 @@ import { API_URL } from "@/lib/api-url";
 import { getServerSession } from "@/lib/server-session";
 import type { PatientListItem } from "@/lib/patients-types";
 import type { ExerciseDto } from "@/lib/exercise-types";
-import type { UserPreferences } from "@kenimi/shared";
+import type { UserPreferences } from "@kenimi/shared/schema";
 
 export default async function NewSessionPage({
   searchParams,

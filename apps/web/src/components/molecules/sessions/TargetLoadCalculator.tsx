@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { polynomialNuzzo2024, roundLoad } from "@kenimi/shared";
+import { polynomialNuzzo2024, roundLoad } from "@kenimi/shared/calculations";
 import { inputBase } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 import { FatigueWarning } from "./FatigueWarning";

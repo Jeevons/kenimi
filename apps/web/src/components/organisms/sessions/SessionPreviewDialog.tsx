@@ -7,7 +7,7 @@ import { TrainingZoneRow } from "@/components/molecules/sessions/TrainingZoneRow
 import { FatigueWarning } from "@/components/molecules/sessions/FatigueWarning";
 import { API_URL } from "@/lib/api-url";
 import type { CreateSessionPayload } from "@/lib/session-types";
-import { calculateOneRMSingle, calculateTrainingZones, roundLoad } from "@kenimi/shared";
+import { calculateOneRMSingle, calculateTrainingZones, roundLoad } from "@kenimi/shared/calculations";
 import { cn } from "@/lib/utils";
 
 interface SessionPreviewDialogProps {

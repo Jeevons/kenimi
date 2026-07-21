@@ -1,6 +1,6 @@
 "use client";
 
-import { calculateOneRMSingle, calculateTrainingZones, roundLoad } from "@kenimi/shared";
+import { calculateOneRMSingle, calculateTrainingZones, roundLoad } from "@kenimi/shared/calculations";
 import { TrainingZoneRow } from "@/components/molecules/sessions/TrainingZoneRow";
 import { TargetLoadCalculator } from "@/components/molecules/sessions/TargetLoadCalculator";
 import { ZoneBarSkeleton } from "@/components/atoms/ZoneBar";
