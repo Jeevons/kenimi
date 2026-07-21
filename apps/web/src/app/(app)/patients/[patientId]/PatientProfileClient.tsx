@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CalendarDays, LineChart } from "lucide-react";
+import { CalendarDays, LineChart, Plus } from "lucide-react";
 import { ArchivePatientButton } from "./ArchivePatientButton";
 import { EditPatientDialog } from "./EditPatientDialog";
 import { ExerciseHistorySection } from "./ExerciseHistorySection";
@@ -134,6 +134,13 @@ export function PatientProfileClient({
                   <dd className="text-gray-800">{patient.totalSessions}</dd>
                 </div>
               </dl>
+              <Link
+                href={`/sessions/new?patientId=${patient.id}`}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#007AFF] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0066CC]"
+              >
+                <Plus className="h-4 w-4" />
+                Nouvelle session
+              </Link>
             </div>
           </motion.section>
         </div>
