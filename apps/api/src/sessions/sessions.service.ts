@@ -65,6 +65,7 @@ export class SessionsService {
         and(
           eq(patients.id, dto.patientId),
           eq(patients.tenantId, tenantId),
+          eq(patients.isArchived, false),
           isNull(patients.deletedAt),
         ),
       )
@@ -93,8 +94,12 @@ export class SessionsService {
       .where(eq(users.id, userId))
       .limit(1);
     const prefs = (user?.preferences ?? {}) as UserPreferences;
-    const roundingStep = (prefs.roundingStep ??
-      DEFAULT_ROUNDING_STEP) as 0.25 | 0.5 | 1.0 | 2.5;
+    const VALID_ROUNDING_STEPS = [0.25, 0.5, 1.0, 2.5] as const;
+    const rawStep = prefs.roundingStep as number | undefined;
+    const roundingStep: 0.25 | 0.5 | 1.0 | 2.5 =
+      VALID_ROUNDING_STEPS.includes(rawStep as 0.25 | 0.5 | 1.0 | 2.5)
+        ? (rawStep as 0.25 | 0.5 | 1.0 | 2.5)
+        : DEFAULT_ROUNDING_STEP;
 
     // entry est garanti non-undefined car dto.entries.length === 1 a été vérifié
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

@@ -35,6 +35,15 @@ export default async function NewSessionPage({
     }),
   ]);
 
+  // Redirection si la session a expiré (401 sur n'importe quelle ressource protégée)
+  if (
+    patientsRes.status === 401 ||
+    exercisesRes.status === 401 ||
+    meRes.status === 401
+  ) {
+    redirect("/login");
+  }
+
   const patientsData = patientsRes.ok
     ? ((await patientsRes.json()) as { data: PatientListItem[] })
     : { data: [] };

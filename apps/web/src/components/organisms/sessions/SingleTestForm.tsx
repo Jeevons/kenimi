@@ -135,37 +135,35 @@ export function SingleTestForm({
           </p>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3">
+        <div className="flex items-start gap-3">
           <input
+            id="amplitudeConfirmed"
             type="checkbox"
             {...register("amplitudeConfirmed")}
-            className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-[#007AFF]"
+            className="mt-0.5 h-4 w-4 cursor-pointer rounded border-gray-300 accent-[#007AFF]"
           />
-          <div>
-            <span className="text-sm font-medium text-gray-800">
+          <div className="flex items-center gap-1.5">
+            <label htmlFor="amplitudeConfirmed" className="cursor-pointer text-sm font-medium text-gray-800">
               Amplitude conservée
-            </span>
-            <p className="mt-0.5 text-xs text-gray-500">
-              L&apos;exécution respecte l&apos;amplitude complète du mouvement.
-            </p>
+            </label>
+            <InfoTooltip text="L'exécution respecte l'amplitude complète du mouvement." />
           </div>
-        </label>
+        </div>
 
-        <label className="flex cursor-pointer items-start gap-3">
+        <div className="flex items-start gap-3">
           <input
+            id="tempoConfirmed"
             type="checkbox"
             {...register("tempoConfirmed")}
-            className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-[#007AFF]"
+            className="mt-0.5 h-4 w-4 cursor-pointer rounded border-gray-300 accent-[#007AFF]"
           />
-          <div>
-            <span className="text-sm font-medium text-gray-800">
+          <div className="flex items-center gap-1.5">
+            <label htmlFor="tempoConfirmed" className="cursor-pointer text-sm font-medium text-gray-800">
               Tempo conservé
-            </span>
-            <p className="mt-0.5 text-xs text-gray-500">
-              La cadence d&apos;exécution est maîtrisée et régulière.
-            </p>
+            </label>
+            <InfoTooltip text="La cadence d'exécution est maîtrisée et régulière." />
           </div>
-        </label>
+        </div>
 
         {hasCheckboxError && (
           <p className="text-xs font-medium text-red-600">
@@ -182,5 +180,16 @@ export function SingleTestForm({
         {isSubmitting ? "Chargement…" : "Voir le récapitulatif →"}
       </button>
     </form>
+  );
+}
+
+function InfoTooltip({ text }: { text: string }) {
+  return (
+    <span className="group relative inline-flex items-center">
+      <Info className="h-3.5 w-3.5 cursor-default text-gray-400 group-hover:text-gray-600" />
+      <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 w-48 -translate-x-1/2 rounded-lg bg-gray-800 px-2.5 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+        {text}
+      </span>
+    </span>
   );
 }

@@ -21,7 +21,9 @@ export function TargetLoadCalculator({
   const [rer, setRer] = useState<number>(defaultRER);
 
   const effectiveReps = targetReps + rer;
-  const percent = polynomialNuzzo2024(Math.min(36, Math.max(1, effectiveReps)));
+  const clampedReps = Math.min(36, Math.max(1, effectiveReps));
+  const isRepsClamped = effectiveReps !== clampedReps;
+  const percent = polynomialNuzzo2024(clampedReps);
   const targetLoad = (oneRM * percent) / 100;
   const targetLoadRounded = roundLoad(targetLoad, roundingStep);
   const hasResult = targetLoad > 0;
@@ -79,6 +81,11 @@ export function TargetLoadCalculator({
             <span>Reps effectives (cibles + RER)</span>
             <span>{effectiveReps} reps — {percent.toFixed(1)} %1RM</span>
           </div>
+          {isRepsClamped && (
+            <p className="mt-1 text-xs text-amber-700">
+              ⚠️ Les reps effectives ({effectiveReps}) dépassent la plage du polynôme Nuzzo 2024 (max 36). Le calcul est basé sur 36 reps.
+            </p>
+          )}
         </div>
       )}
 
