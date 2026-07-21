@@ -12,8 +12,26 @@
 Elle permet d'estimer le **1RM (1 Repetition Maximum)** de leurs patients et de calculer des charges d'entraînement personnalisées, en s'appuyant sur des méthodes scientifiquement validées (Nuzzo et al. 2024, Schoenfeld et al. 2021).
 
 - **Basé sur :** l'outil Excel de Lilian Lacourpaille, PhD (Université de Nantes)
-- **Cible :** kinésithérapeutes en cabinet individuel ou en équipe
+- **Cible :** kinésithérapeutes en cabinet individuel ou en équipe, **et leurs patients** (vue patient dans la même app)
 - **Modèle :** SaaS multi-tenant (chaque cabinet = un tenant isolé)
+
+---
+
+## 🚨 PIVOT FLUTTER (13/07/2026) — à lire avant toute story
+
+Le produit pivote vers **une application Flutter multi-rôle** (iOS, Android, macOS, Windows + web de secours). Documents directeurs, dans cet ordre de priorité :
+
+1. `docs/strategie-migration-flutter.md` — plateforme, stack app, phases M0-M6
+2. `docs/specs-v3-premium.md` — modules fonctionnels A-F, offres
+3. `docs/specs-kine-saas.md` — fonctionnel v2 (base)
+4. `docs/review-existant.md` — dette à résorber (R1-R13)
+5. `AGENTS.md` (racine) — règles obligatoires pour les agents
+
+Conséquences immédiates :
+- **Planification active : `_bmad-output/planning-artifacts/epics-flutter.md`** (l'ancien `epics.md` est archivé — ne plus créer de story depuis lui).
+- **`apps/web` est GELÉ** (aucune feature/refactor) jusqu'à sa reconversion en site vitrine + abonnement (Epic F10).
+- L'API NestJS et `packages/shared` sont conservés et renforcés — les conventions ci-dessous restent valables pour eux.
+- Le moteur de calcul a une double implémentation TS (source de vérité) + Dart (offline), verrouillée par des **golden tests** (`test-vectors.json`).
 
 ---
 
@@ -21,7 +39,8 @@ Elle permet d'estimer le **1RM (1 Repetition Maximum)** de leurs patients et de 
 
 | Couche | Technologie | Version |
 |---|---|---|
-| Frontend | Next.js (App Router) | 16 |
+| **Application (produit)** | **Flutter (Dart 3) — riverpod, go_router, freezed, dio, drift** | stable |
+| Frontend web (gelé → vitrine/abonnement) | Next.js (App Router) | 16 |
 | Backend API | NestJS | dernière LTS |
 | Langage | TypeScript strict | 5.x |
 | Runtime / Package manager | **Bun** (jamais npm, jamais yarn) | 1.x |
@@ -46,8 +65,15 @@ Elle permet d'estimer le **1RM (1 Repetition Maximum)** de leurs patients et de 
 
 ```
 kenimi/
+├── app/                            # 🎯 Flutter — LE produit (post-pivot)
+│   └── lib/
+│       ├── core/                   # router, DI, thème, erreurs, logger
+│       ├── data/                   # client API généré (OpenAPI), repositories, drift
+│       ├── domain/                 # entités, calculs Dart (golden tests), règles — SANS import Flutter
+│       ├── features/               # auth/ · kine/ · patient/
+│       └── ui/                     # design system (tokens, composants)
 ├── apps/
-│   ├── web/                        # Next.js 16 (App Router)
+│   ├── web/                        # Next.js 16 — GELÉ (futur : vitrine + abonnement, Epic F10)
 │   │   ├── src/
 │   │   │   ├── app/                # Routes App Router
 │   │   │   ├── components/
@@ -120,22 +146,35 @@ kenimi/
 - `alpha/feat/2-1-auth-inscription-tenant`
 - `beta/fix/3-2-correction-calcul-1rm`
 
-### Workflow Git — Début de story
+### Workflow Git — Début de story — OBLIGATOIRE
 
 ```bash
+# TOUJOURS vérifier la branche courante avant d'écrire une ligne de code
+git branch                          # doit afficher: * develop
 git checkout develop
 git pull origin develop
 git checkout -b {git_version}/{type}/{story-key}
+# Ex: git checkout -b alpha/feat/1-3-better-auth-tenantguard
 ```
 
-### Workflow Git — Fin de story
+> ❌ **INTERDIT** : Implémenter directement sur `develop`, `main` ou `staging`.
+> Toute implémentation sans branche feature dédiée est une violation de convention.
+
+### Workflow Git — Fin de story — OBLIGATOIRE
 
 ```bash
-git add -A
-git commit -m "{type}({story-key}): description en français"
-git push origin {branch-name}
-# Ouvrir une PR vers develop
+# Stager UNIQUEMENT les fichiers de la File List de la story (pas git add -A)
+git add packages/shared/src/schema/tenants.ts apps/api/src/...
+
+# Commit en français, format Conventional Commits
+git commit -m "feat(story-1-2): définir le schéma Drizzle ORM complet et seed exercices globaux"
+
+# NE PAS push sans demande explicite — la PR sera créée séparément
 ```
+
+> ❌ **INTERDIT** : Terminer une story sans commit.
+> ❌ **INTERDIT** : Utiliser `git add -A` (risque d'inclure des fichiers secrets ou non voulus).
+> ✅ **OBLIGATOIRE** : Mettre à jour `sprint-status.yaml` (`in-progress` → `review`) après le commit.
 
 ### Format des messages de commit
 
